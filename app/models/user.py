@@ -25,7 +25,7 @@ class User(Base):
         ForeignKey("roles.id", ondelete="RESTRICT"),
         nullable=False,
     )
-    deleted_at = Column(DateTime, default=None, nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
 
     created_at = Column(
         DateTime(timezone=True),
