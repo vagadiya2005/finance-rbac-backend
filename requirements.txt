@@ -10,3 +10,4 @@ Pillow
 python-multipart
 python-jose
 passlib[bcrypt]
+loguru
