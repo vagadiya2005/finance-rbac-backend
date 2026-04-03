@@ -104,6 +104,7 @@ class FinancialRecordService:
         is_admin: bool = False,
     ) -> FinancialRecord:
         record =  self.get_record_by_id(record_id=record_id, current_user=current_user, is_admin=is_admin)
+        print("----record found-----", record)
 
         with transaction(db=self.db):
             self.repo.update_finance_record(payload=data, record=record)

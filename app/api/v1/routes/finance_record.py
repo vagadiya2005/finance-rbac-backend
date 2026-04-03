@@ -101,26 +101,28 @@ def get_record(
 
 
 @router.patch(
-    "/{record_id}",
+    "/update/{record_id}",
     response_model=RecordResponse,
     summary="Update a financial record",
-    dependencies=[Depends(require_permission("update_record"))],
 )
 def update_record(
     record_id: str,
     data: RecordUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_permission("update_record")),  # ✅ FIX
 ):
+    print("---inside function----")
     service = FinancialRecordService(db)
     record = service.update_record(
-        record_id=record_id, data=data, current_user=current_user, is_admin=_is_admin(current_user)
+        record_id=record_id,
+        data=data,
+        current_user=current_user,
+        is_admin=_is_admin(current_user),
     )
     return RecordResponse.model_validate(record)
 
-
 @router.patch(
-    "/{record_id}",
+    "/delete/{record_id}",
     summary="Soft delete a financial record",
     description="Marks the record as deleted without removing it from the database.",
     dependencies=[Depends(require_permission("delete_record"))],

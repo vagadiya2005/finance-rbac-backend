@@ -118,9 +118,13 @@ class UserService:
         #             detail={"error": f"Role '{data.role_name}' not found"},
         #         )
         #     user.role_id = role.id
+        if data.role_name:
+            role = self.role_repo.get_role_by_name(name=data.role_name)
+            if not role:
+                raise HTTPException(status_code=404, detail=f"Role {data.role_name} is not valid.")
 
         with transaction(db=self.db):
-            user = self.user_repo.update_user(payload=data)
+            user = self.user_repo.update_user(payload=data, user=user, role_id=role.id)
 
             audit_log = AuditLog(
                 id=generate_id(),

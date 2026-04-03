@@ -8,6 +8,7 @@ from app.models.role_permission import RolePermission
 from app.repositories.base import BaseRepository
 from app.schemas.user import UserUpdate
 from app.repositories.role_repo import RoleRepository
+from fastapi import HTTPException
 
 
 
@@ -36,19 +37,18 @@ class UserRepository(BaseRepository[User]):
         self.db.add(user)
         return user
     
-    def update_user(self, user: User, payload: UserUpdate) -> User | None:
+    def update_user(self, user: User, payload: UserUpdate, role_id: Optional[str]) -> User | None:
         if payload.email:
             user.email = payload.email
 
         if payload.is_active:
             user.is_active = payload.is_active
 
-        if payload.name:
-            user.name = payload.name
+        if payload.role_name:
+            user.name = payload.role_name
 
         if payload.role_name:
-            role = RoleRepository(db=self.db).get_role_by_name(name=payload.name)
-            user.role_id = role.id
+                user.role_id = role_id
         
         return user
 
