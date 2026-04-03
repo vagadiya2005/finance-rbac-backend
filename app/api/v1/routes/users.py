@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Annotated
-import uuid
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.dependencies.auth import get_current_user, require_permission
@@ -14,9 +13,8 @@ router = APIRouter()
 # Reusable admin permission dependency
 AdminRequired = Depends(require_permission("manage_users"))
 
-
 @router.post(
-    "",
+    "/create",
     response_model=UserResponse,
     status_code=201,
     summary="Create a new user (Admin only)",
@@ -34,7 +32,7 @@ def create_user(
 
 
 @router.get(
-    "",
+    "/",
     response_model=UserListResponse,
     summary="List all users (Admin only)",
     dependencies=[Depends(require_permission("manage_users"))],
@@ -49,7 +47,7 @@ def list_users(
 
 
 @router.patch(
-    "/{user_id}",
+    "/update/{user_id}",
     response_model=UserResponse,
     summary="Update a user (Admin only)",
     dependencies=[Depends(require_permission("manage_users"))],
@@ -66,7 +64,7 @@ def update_user(
 
 
 @router.patch(
-    "/{user_id}",
+    "/delete/{user_id}",
     summary="Deactivate a user (Admin only — soft delete)",
     dependencies=[Depends(require_permission("manage_users"))],
 )
