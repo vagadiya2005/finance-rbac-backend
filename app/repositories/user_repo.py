@@ -21,7 +21,8 @@ class UserRepository(BaseRepository[User]):
         return user
 
     def get_user_by_email(self, email: str) -> User | None:
-        user = self.db.query(User).filter(User.id == email, User.is_active == True).first()
+        user = self.db.query(User).filter(User.email == email, User.is_active == True).first()
+        print(user)
         return user
 
     def list_users(self,limit: int, offset: int):

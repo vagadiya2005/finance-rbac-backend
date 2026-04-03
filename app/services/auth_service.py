@@ -9,6 +9,8 @@ from app.models.user import User
 from app.repositories.user_repo import UserRepository, RoleRepository
 from app.repositories.audit_log_repo import AuditLogRepository
 from app.schemas.auth import RegisterRequest, LoginRequest, LoginResponse
+from app.models.audit_log import AuditLog
+from app.core.transaction import transaction
 from app.utils.id import generate_id
 from app.utils.timezone import utc_now
 
@@ -69,21 +71,24 @@ class AuthService:
             created_at = utc_now(),
             updated_at = utc_now(),
         )
-        user = self.user_repo.create_user(user=user)
 
-        # Emit access token containing ONLY user_id
-        token = create_access_token(user_id=user.id)
+        audit_log = AuditLog(
+                id=generate_id(),
+                user_id=user.id,
+                action="REGISTER",
+                entity="User",
+                entity_id=user.id,
+                details=f"User registered with role: {role.name}",
+                timestamp=user.created_at,
+            )
 
-        self.audit_repo.create_audit_log(
-            id=generate_id(),
-            user_id=user.id,
-            action="REGISTER",
-            entity="User",
-            entity_id=user.id,
-            details=f"User registered with role: {role.name}",
-            timestamp=utc_now(),
+        with transaction(db=self.db):
+            user = self.user_repo.create_user(user=user)
 
-        )
+            # Emit access token containing ONLY user_id
+            token = create_access_token(user_id=user.id)
+
+            self.audit_repo.create_audit_log(audit_log=audit_log)
 
         logger.info(f"New user registered: {user.email} | role={role.name}")
 
@@ -95,8 +100,9 @@ class AuthService:
 
     def login(self, data: LoginRequest) -> dict:
         user =  self.user_repo.get_user_by_email(email=data.email.lower())
-        if not user:
-            raise HTTPException(
+        print(user)
+        if not user: 
+            raise HTTPException(  
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail={"error": "Invalid credentials"},
             )
@@ -115,8 +121,8 @@ class AuthService:
             )
 
         token = create_access_token(str(user.id))
-
-        self.audit_repo.create_audit_log(
+        
+        audit_log = AuditLog(
             id=generate_id(),
             user_id=user.id,
             action="LOGIN",
@@ -124,7 +130,11 @@ class AuthService:
             entity_id=str(user.id),
             details="User logged in",
             timestamp=utc_now(),
+     
         )
+
+        with transaction(db=self.db):
+            self.audit_repo.create_audit_log(audit_log=audit_log)
 
         logger.info(f"User logged in: {user.email}")
 

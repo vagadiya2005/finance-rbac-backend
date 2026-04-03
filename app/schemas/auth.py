@@ -6,7 +6,9 @@ from app.values.default_values import DEFAULT_USER_ROLE
 class RegisterRequest(BaseModel):
     name: str = Field(..., min_length=2, max_length=150, description="Full name")
     email: EmailStr = Field(..., description="Unique email address")
-    password: str = Field(..., min_length=8, max_length=128, description="Password")
+    # password: str = Field(..., min_length=8, max_length=128, description="Password")
+    password: str = Field(..., description="Password")
+
     role_name: str = Field(
         default=DEFAULT_USER_ROLE,
         description="Role to assign: Viewer, Analyst, Admin",

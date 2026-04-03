@@ -1,4 +1,4 @@
-from sqlalchemy import Column, ForeignKey, UniqueConstraint
+from sqlalchemy import Column, ForeignKey, UniqueConstraint, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.core.database import Base
@@ -9,12 +9,12 @@ class RolePermission(Base):
     __tablename__ = "role_permissions"
 
     role_id = Column(
-        UUID(as_uuid=True),
+        Text,
         ForeignKey("roles.id", ondelete="CASCADE"),
         primary_key=True,
     )
     permission_id = Column(
-        UUID(as_uuid=True),
+        Text,
         ForeignKey("permissions.id", ondelete="CASCADE"),
         primary_key=True,
     )

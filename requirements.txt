@@ -11,3 +11,4 @@ python-multipart
 python-jose
 passlib[bcrypt]
 loguru
+pydantic[email]
