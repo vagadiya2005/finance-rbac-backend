@@ -1,4 +1,3 @@
-from fastapi import HTTPException, status
 from loguru import logger
 from app.models.financial_record import FinancialRecord, RecordType
 from app.models.user import User
@@ -15,6 +14,7 @@ from app.schemas.financial_record import (
 from app.core.transaction import transaction
 from app.utils.id import generate_id
 from app.utils.timezone import utc_now
+from app.exceptions.exceptions import NotFoundException
 
 
 class FinancialRecordService:
@@ -90,10 +90,7 @@ class FinancialRecordService:
         user_id = None if is_admin else current_user.id
         record =  self.repo.get_finance_record_by_id(record_id=record_id, user_id=user_id)
         if not record:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail={"error": "Record not found"},
-            )
+            raise NotFoundException(resource="Record")
         return record
 
     def update_record(
@@ -104,7 +101,6 @@ class FinancialRecordService:
         is_admin: bool = False,
     ) -> FinancialRecord:
         record =  self.get_record_by_id(record_id=record_id, current_user=current_user, is_admin=is_admin)
-        print("----record found-----", record)
 
         with transaction(db=self.db):
             self.repo.update_finance_record(payload=data, record=record)

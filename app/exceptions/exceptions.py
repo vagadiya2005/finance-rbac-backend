@@ -46,6 +46,14 @@ class AlreadyExistsException(AppException):
         detail = f"{field} is already taken" if field else None
         super().__init__(f"{resource} already exists", ErrorCode.ALREADY_EXISTS, detail, 409)
 
+class InvalidCredentialsException(AppException):
+    def __init__(self):
+        super().__init__(
+            error="Invalid email or password",
+            code=ErrorCode.INVALID_CREDENTIALS,
+            details=None,  # Never hint which field was wrong — security best practice
+            status_code=401,
+        )
 
 # 422 
 class InvalidInputException(AppException):

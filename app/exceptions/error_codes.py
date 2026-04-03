@@ -5,6 +5,7 @@ class ErrorCode(str, Enum):
     INVALID_TOKEN        = "INVALID_TOKEN"
     TOKEN_EXPIRED        = "TOKEN_EXPIRED"
     UNAUTHORIZED         = "UNAUTHORIZED"
+    INVALID_CREDENTIALS  = "INVALID_CREDENTIAL"
 
     # Authorization
     FORBIDDEN            = "FORBIDDEN"

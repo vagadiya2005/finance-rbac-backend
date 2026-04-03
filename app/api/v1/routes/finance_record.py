@@ -111,7 +111,6 @@ def update_record(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_permission("update_record")),  # ✅ FIX
 ):
-    print("---inside function----")
     service = FinancialRecordService(db)
     record = service.update_record(
         record_id=record_id,

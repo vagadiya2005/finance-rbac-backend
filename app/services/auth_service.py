@@ -1,6 +1,4 @@
-from fastapi import HTTPException, status
 from loguru import logger
-
 from app.core.security import hash_password, verify_password, create_access_token
 from app.core.config import settings
 from app.models.user import User
@@ -11,6 +9,12 @@ from app.models.audit_log import AuditLog
 from app.core.transaction import transaction
 from app.utils.id import generate_id
 from app.utils.timezone import utc_now
+from app.exceptions.exceptions import (
+    AlreadyExistsException, 
+    NotFoundException, 
+    InvalidCredentialsException, 
+    AccountInactiveException,
+    )
 
 class AuthService:
     def __init__(self, db):
@@ -42,9 +46,8 @@ class AuthService:
         # Check email uniqueness
         existing = self.user_repo.get_user_by_email(email=data.email)
         if existing:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail={"error": "Email already registered", "details": data.email},
+            raise AlreadyExistsException(
+                resource="Email",
             )
 
         # Resolve role — default to Viewer if not found
@@ -52,9 +55,8 @@ class AuthService:
         if not role:
             role = self.role_repo.get_role_by_name(name="Viewer")
         if not role:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail={"error": "Default role not found", "details": "Seed the database first"},
+            raise NotFoundException(
+                resource="Default role"
             )
 
         # Hash password — bcrypt with configurable rounds
@@ -82,7 +84,6 @@ class AuthService:
         with transaction(db=self.db):
             user = self.user_repo.create_user(user=user)
 
-            # Emit access token containing ONLY user_id
             token = create_access_token(user_id=user.id)
 
             self.audit_repo.create_audit_log(audit_log=audit_log)
@@ -97,25 +98,15 @@ class AuthService:
 
     def login(self, data: LoginRequest) -> dict:
         user =  self.user_repo.get_user_by_email(email=data.email.lower())
-        print(user)
         if not user: 
-            raise HTTPException(  
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail={"error": "Invalid credentials"},
-            )
+            raise NotFoundException(resource="User")
 
         if not user.is_active:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail={"error": "Account is deactivated"},
-            )
+            raise AccountInactiveException()
 
         if not verify_password(data.password, user.password_hash):
             logger.warning(f"Failed login attempt for: {data.email}")
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail={"error": "Invalid credentials"},
-            )
+            raise InvalidCredentialsException()
 
         token = create_access_token(str(user.id))
         
@@ -127,7 +118,6 @@ class AuthService:
             entity_id=str(user.id),
             details="User logged in",
             timestamp=utc_now(),
-     
         )
 
         with transaction(db=self.db):
