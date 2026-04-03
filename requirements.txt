@@ -5,10 +5,10 @@ psycopg2-binary
 python-dotenv
 # pydantic
 pydantic-settings
-qrcode
-Pillow
 python-multipart
 python-jose
 passlib[bcrypt]
 loguru
 pydantic[email]
+uvloop
+httptools
