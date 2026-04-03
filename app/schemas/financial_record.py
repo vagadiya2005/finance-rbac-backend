@@ -19,6 +19,10 @@ class RecordCreate(BaseModel):
     date: dt_date
     description: Optional[str] = Field(None, max_length=1000)
 
+    @field_validator("category")
+    def clean_category(cls, v):
+        return v.strip()
+
     model_config = {
         "json_schema_extra": {
             "example": {
@@ -39,6 +43,10 @@ class RecordUpdate(BaseModel):
     date: Optional[dt_date] = None
     description: Optional[str] = Field(None, max_length=1000)
 
+    @field_validator("category")
+    def clean_category(cls, v):
+        return v.strip()
+
     model_config = {
         "json_schema_extra": {
             "example": {
@@ -51,8 +59,8 @@ class RecordUpdate(BaseModel):
 
 
 class RecordResponse(BaseModel):
-    id: uuid.UUID
-    user_id: uuid.UUID
+    id: str
+    user_id: str
     amount: Decimal
     type: RecordTypeEnum
     category: str
@@ -73,10 +81,20 @@ class RecordListResponse(BaseModel):
 
 
 class RecordFilters(BaseModel):
-    """Filters for GET /records with optional date range, category, and type."""
-    date_from: Optional[dt_date] = None
-    date_to: Optional[dt_date] = None
+    date_from: Optional[dt_date] = Field(None, example="2024-01-01")
+    date_to: Optional[dt_date] = Field(None, example="2024-01-31")
     category: Optional[str] = None
     type: Optional[RecordTypeEnum] = None
     limit: int = Field(default=20, ge=1, le=100)
     offset: int = Field(default=0, ge=0)
+
+    @field_validator("date_to")
+    def validate_date_range(cls, v, info):
+        date_from = info.data.get("date_from")
+        if v and date_from and v < date_from:
+            raise ValueError("date_to must be greater than or equal to date_from")
+        return v
+
+    @field_validator("category")
+    def clean_category(cls, v):
+        return v.strip() if v else v
