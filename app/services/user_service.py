@@ -1,9 +1,5 @@
-from typing import Optional
 from fastapi import HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
 from loguru import logger
-import uuid
-
 from app.core.security import hash_password
 from app.models.user import User
 from app.models.audit_log import AuditLog
@@ -16,7 +12,7 @@ from app.utils.timezone import utc_now
 
 class UserService:
 
-    def __init__(self, db: AsyncSession):
+    def __init__(self, db):
         self.db = db
         # self.user_repo = UserRepository(db)
         # self.role_repo = RoleRepository(db)

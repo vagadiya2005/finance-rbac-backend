@@ -1,6 +1,4 @@
-from typing import Optional
 from fastapi import HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
 from loguru import logger
 
 from app.core.security import hash_password, verify_password, create_access_token
@@ -8,7 +6,7 @@ from app.core.config import settings
 from app.models.user import User
 from app.repositories.user_repo import UserRepository, RoleRepository
 from app.repositories.audit_log_repo import AuditLogRepository
-from app.schemas.auth import RegisterRequest, LoginRequest, LoginResponse
+from app.schemas.auth import RegisterRequest, LoginRequest
 from app.models.audit_log import AuditLog
 from app.core.transaction import transaction
 from app.utils.id import generate_id
@@ -16,7 +14,7 @@ from app.utils.timezone import utc_now
 
 
 class AuthService:
-    def __init__(self, db: AsyncSession):
+    def __init__(self, db):
         self.db = db
         self._user_repo = None
         self._role_repo = None
