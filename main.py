@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import Base, engine
 from app.api.v1.router import router
+from app.exceptions.exception_handlers import register_exception_handlers
 
 
 @asynccontextmanager
@@ -39,6 +40,7 @@ A production-grade fintech backend with:
     lifespan=lifespan,
 )
 
+register_exception_handlers(app)
 
 # ── Middleware ────────────────────────────────────────────────────────────
 app.add_middleware(
