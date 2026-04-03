@@ -12,7 +12,6 @@ from app.core.transaction import transaction
 from app.utils.id import generate_id
 from app.utils.timezone import utc_now
 
-
 class AuthService:
     def __init__(self, db):
         self.db = db

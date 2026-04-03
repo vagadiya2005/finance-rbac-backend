@@ -1,5 +1,4 @@
 from sqlalchemy import Column, String, Boolean, ForeignKey, DateTime, Text
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.core.database import Base
 from app.utils.timezone import utc_now

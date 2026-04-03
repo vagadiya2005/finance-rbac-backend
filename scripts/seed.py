@@ -5,7 +5,7 @@ from app.core.database import SessionLocal
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.core.security import hash_password
 from app.models import Role, Permission, RolePermission, User
-import uuid
+from app.utils.id import generate_id
 from app.values.seed import PERMISSIONS, ROLE_PERMISSIONS
 
 def seed():
@@ -15,7 +15,7 @@ def seed():
         print("Seeding roles...")
         roles: dict[str, Role] = {}
         for role_name in ROLE_PERMISSIONS.keys():
-            role = Role(id=str(uuid.uuid4()), name=role_name)
+            role = Role(id=generate_id(), name=role_name)
             db.add(role)
             roles[role_name] = role
         db.flush()
@@ -24,7 +24,7 @@ def seed():
         perms: dict[str, Permission] = {}
         for perm_name, perm_desc in PERMISSIONS:
             perm = Permission(
-                id=str(uuid.uuid4()),
+                id=generate_id(),
                 name=perm_name,
                 description=perm_desc
             )
@@ -66,7 +66,7 @@ def seed():
 
         for u in sample_users:
             user = User(
-                id=str(uuid.uuid4()),
+                id=generate_id(),
                 name=u["name"],
                 email=u["email"],
                 password_hash=hash_password(u["password"]),

@@ -1,6 +1,4 @@
 from app.models.audit_log import AuditLog
-from typing import Optional
-import uuid
 from app.repositories.base import BaseRepository
 
 class AuditLogRepository(BaseRepository[AuditLog]):

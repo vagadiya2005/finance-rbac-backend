@@ -4,8 +4,8 @@ from decimal import Decimal
 from sqlalchemy import select, func, extract, case
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.financial_record import FinancialRecord, RecordType
-import uuid
 from app.repositories.base import BaseRepository
+from app.schemas.financial_record import RecordUpdate
 from app.utils.timezone import utc_now
 
 class FinancialRecordRepository(BaseRepository[FinancialRecord]):
@@ -27,9 +27,23 @@ class FinancialRecordRepository(BaseRepository[FinancialRecord]):
 
         return query.one_or_none()
     
+    def update_finance_record(self,payload: RecordUpdate, record: FinancialRecord):
+        if payload.amount:
+            record.amount = payload.amount
+        if payload.category:
+            record.category = payload.category
+        if payload.date:
+            record.date = payload.date
+        if payload.description:
+            record.description = payload.description
+        if payload.type:
+            record.type = RecordType(payload.type.value)
+
+        return record
+
     def get_filtered_finance_records(
         self,
-        user_id: Optional[uuid.UUID],
+        user_id: Optional[str],
         date_from: Optional[date],
         date_to: Optional[date],
         category: Optional[str],
@@ -73,7 +87,7 @@ class FinancialRecordRepository(BaseRepository[FinancialRecord]):
         return record
  
 
-    def get_finance_record_summary(self, user_id: uuid.UUID, is_admin: bool = False):
+    def get_finance_record_summary(self, user_id: str, is_admin: bool = False):
         query = self.db.query(
             func.coalesce(
                 func.sum(
@@ -105,7 +119,7 @@ class FinancialRecordRepository(BaseRepository[FinancialRecord]):
 
         return query.one()
     
-    def get_category_wise_record(self, user_id: uuid.UUID, is_admin: bool = False):
+    def get_category_wise_record(self, user_id: str, is_admin: bool = False):
         total_amount = func.sum(FinancialRecord.amount)
 
         query = self.db.query(
@@ -130,7 +144,7 @@ class FinancialRecordRepository(BaseRepository[FinancialRecord]):
         return query.all()
     
 
-    def get_monthly_trends(self, user_id: uuid.UUID, is_admin: bool = False):
+    def get_monthly_trends(self, user_id: str, is_admin: bool = False):
         """Monthly GROUP BY using SQL EXTRACT for year and month."""
 
         income_sum = func.coalesce(
@@ -174,7 +188,7 @@ class FinancialRecordRepository(BaseRepository[FinancialRecord]):
     
 
     def get_recent_financial_records(
-        self, user_id: uuid.UUID, limit: int = 10, is_admin: bool = False
+        self, user_id: str, limit: int = 10, is_admin: bool = False
     ) -> List[FinancialRecord]:
 
         query = self.db.query(FinancialRecord).filter(

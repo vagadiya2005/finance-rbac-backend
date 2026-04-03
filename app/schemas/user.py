@@ -1,7 +1,6 @@
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from typing import Optional, List
 from datetime import datetime
-import uuid
 from app.values.default_values import DEFAULT_USER_ROLE
 
 
