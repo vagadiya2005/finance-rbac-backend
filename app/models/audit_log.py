@@ -20,7 +20,7 @@ class AuditLog(Base):
     entity = Column(String(100), nullable=False)     # e.g., "FinancialRecord", "User"
     entity_id = Column(String(255), nullable=True)   # id of affected entity
     details = Column(Text, nullable=True)            # JSON or human-readable context
-    ip_address = Column(String(45), nullable=True)   # IPv4 or IPv6
+    ip_address = Column(Text, nullable=True)   # IPv4 or IPv6
 
     timestamp = Column(
         DateTime(timezone=True),

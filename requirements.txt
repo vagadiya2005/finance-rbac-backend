@@ -13,3 +13,6 @@ pydantic[email]
 uvloop
 httptools
 slowapi
+ruff
+mypy
+bandit
