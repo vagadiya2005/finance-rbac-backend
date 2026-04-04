@@ -37,7 +37,7 @@ def create_user(
     current_user: User = Depends(get_current_user),
 ):
     service = UserService(db)
-    user = service.create_user(data, admin_id=current_user.id)
+    user = service.create_user(data, admin_id=current_user.id, ip=request.client.host)
     return UserResponse.model_validate(user)
 
 
@@ -100,7 +100,7 @@ def update_user(
     current_user: User = Depends(get_current_user),
 ):
     service = UserService(db)
-    user = service.update_user(user_id, data, admin_id=current_user.id)
+    user = service.update_user(user_id, data, admin_id=current_user.id, ip=request.client.host)
     return UserResponse.model_validate(user)
 
 
@@ -124,4 +124,4 @@ def delete_user(
     current_user: User = Depends(get_current_user),
 ):
     service = UserService(db)
-    return service.soft_delete_user(user_id, admin_id=current_user.id)
+    return service.soft_delete_user(user_id, admin_id=current_user.id, ip=request.client.host)

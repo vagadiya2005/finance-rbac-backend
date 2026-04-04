@@ -1,4 +1,5 @@
 from loguru import logger
+from typing import Optional
 from app.core.security import hash_password, verify_password, create_access_token
 from app.core.config import settings
 from app.models.user import User
@@ -43,7 +44,7 @@ class AuthService:
             self._audit_repo = AuditLogRepository(db=self.db)
         return self._audit_repo
 
-    def register_user(self, data: RegisterRequest) -> dict:
+    def register_user(self, data: RegisterRequest, ip: Optional[str]) -> dict:
         """Register a new user and return a JWT token immediately."""
         # Check email uniqueness
         existing = self.user_repo.get_user_by_email(email=data.email)
@@ -81,6 +82,7 @@ class AuthService:
                 entity_id=user.id,
                 details=f"User registered with role: {role.name}",
                 timestamp=user.created_at,
+                ip_address=ip,
             )
 
         with transaction(db=self.db):
@@ -98,7 +100,7 @@ class AuthService:
             "expires_in": settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         }
 
-    def login(self, data: LoginRequest) -> dict:
+    def login(self, data: LoginRequest, ip: Optional[str]) -> dict:
         user =  self.user_repo.get_user_by_email(email=data.email.lower())
         if not user: 
             raise NotFoundException(resource="User")
@@ -120,6 +122,7 @@ class AuthService:
             entity_id=str(user.id),
             details="User logged in",
             timestamp=utc_now(),
+            ip_address=ip,
         )
 
         with transaction(db=self.db):

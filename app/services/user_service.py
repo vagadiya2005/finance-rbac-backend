@@ -39,7 +39,7 @@ class UserService:
             self._audit_repo = AuditLogRepository(db=self.db)
         return self._audit_repo
 
-    def create_user(self, data: UserCreate, admin_id: str) -> User:
+    def create_user(self, data: UserCreate, admin_id: str, ip: Optional[str]) -> User:
         existing = self.user_repo.get_user_by_email(email=data.email)
         if existing:
             raise AlreadyExistsException(resource="Email", field=f"{data.email}")
@@ -67,6 +67,7 @@ class UserService:
             entity_id=str(user.id),
             details=f"Admin created user with role: {role.name}",
             timestamp=user.created_at,
+            ip_address=ip,
         )
 
         with transaction(db=self.db):
@@ -93,7 +94,7 @@ class UserService:
         )
 
     def update_user(
-        self, user_id: str, data: UserUpdate, admin_id: str
+        self, user_id: str, data: UserUpdate, admin_id: str, ip: Optional[str],
     ) -> User:
         user = self.user_repo.get_user_by_id(user_id=user_id)
         if not user:
@@ -114,6 +115,7 @@ class UserService:
                 entity=AuditEntity.User.value,
                 entity_id=str(user_id),
                 timestamp=utc_now(),
+                ip_address=ip,
             )
 
             self.audit_repo.create_audit_log(audit_log=audit_log)
@@ -122,7 +124,7 @@ class UserService:
         logger.info(f"Admin {admin_id} updated user {user_id}")
         return user
 
-    def soft_delete_user(self, user_id: str, admin_id: str) -> dict:
+    def soft_delete_user(self, user_id: str, admin_id: str, ip: Optional[str]) -> dict:
         user =  self.user_repo.get_user_by_id(user_id=user_id)
         if not user:
             raise NotFoundException(resource="User", identifier=f"{user_id}")
@@ -141,6 +143,7 @@ class UserService:
                 entity=AuditEntity.User.value,
                 entity_id=str(user_id),
                 timestamp=utc_now(),
+                ip_address=ip,
             )
 
             self.audit_repo.create_audit_log(audit_log=audit_log)

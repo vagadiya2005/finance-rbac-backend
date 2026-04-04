@@ -1,6 +1,7 @@
 from loguru import logger
 from app.models.financial_record import FinancialRecord, RecordType
 from app.models.user import User
+from typing import Optional
 from app.models.audit_log import AuditLog
 from app.repositories.finance_record_repo import FinancialRecordRepository
 from app.repositories.audit_log_repo import AuditLogRepository
@@ -31,7 +32,7 @@ class FinancialRecordService:
             self._audit_repo = AuditLogRepository(db=self.db)
         return self._audit_repo
 
-    def create_record(self, data: RecordCreate, current_user: User) -> FinancialRecord:
+    def create_record(self, data: RecordCreate, current_user: User, ip: Optional[str]) -> FinancialRecord:
 
         record = FinancialRecord(
             id=generate_id(),
@@ -54,6 +55,7 @@ class FinancialRecordService:
             entity_id=str(record.id),
             details=f"type={record.type} amount={record.amount} category={record.category}",
             timestamp=record.created_at,
+            ip_address=ip,
         )
         with transaction(db=self.db):
             record =  self.repo.create_finance_record(record=record)
@@ -100,6 +102,7 @@ class FinancialRecordService:
         data: RecordUpdate,
         current_user: User,
         is_admin: bool = False,
+        ip: str = None,
     ) -> FinancialRecord:
         record =  self.get_record_by_id(record_id=record_id, current_user=current_user, is_admin=is_admin)
 
@@ -114,6 +117,7 @@ class FinancialRecordService:
                 entity_id=str(record_id),
                 details=f"Record {record_id} updated by user {current_user.id}",
                 timestamp=utc_now(),
+                ip_address=ip,
             )
 
             self.audit_repo.create_audit_log(audit_log=audit_log)
@@ -123,7 +127,7 @@ class FinancialRecordService:
         return record
 
     def delete_record(
-        self, record_id: str, current_user: User, is_admin: bool = False
+        self, record_id: str, current_user: User, is_admin: bool = False, ip: str = None,
     ) -> dict:
         
         record =  self.get_record_by_id(record_id=record_id, current_user=current_user, is_admin=is_admin)
@@ -139,6 +143,7 @@ class FinancialRecordService:
                 entity_id=record_id,
                 details=f"Record {record_id} soft-deleted by user {current_user.id}",
                 timestamp=utc_now(),
+                ip_address=ip,
             )
             self.audit_repo.create_audit_log(audit_log=audit_log)
 

@@ -48,7 +48,7 @@ def create_record(
     current_user: User = Depends(get_current_user),
 ):
     service = FinancialRecordService(db)
-    record = service.create_record(data=data, current_user=current_user)
+    record = service.create_record(data=data, current_user=current_user, ip=request.client.host)
     return RecordResponse.model_validate(record)
 
 
@@ -153,6 +153,7 @@ def update_record(
         data=data,
         current_user=current_user,
         is_admin=_is_admin(current_user),
+        ip=request.client.host,
     )
     return RecordResponse.model_validate(record)
 
@@ -180,5 +181,5 @@ def delete_record(
 ):
     service = FinancialRecordService(db)
     return service.delete_record(
-        record_id=record_id, current_user=current_user, is_admin=_is_admin(current_user)
+        record_id=record_id, current_user=current_user, is_admin=_is_admin(current_user), ip=request.client.host,
     )
