@@ -2,9 +2,11 @@ import uvicorn
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi.middleware import SlowAPIMiddleware
 
 from app.core.config import settings
 from app.core.database import Base, engine
+from app.core.limiter import limiter
 from app.api.v1.router import router
 from app.exceptions.exception_handlers import register_exception_handlers
 
@@ -40,17 +42,29 @@ Each user belongs to one of three roles. Their role determines which APIs they c
 ### Data Scoping
 Most read endpoints are automatically scoped by role. If you are a Viewer or Analyst, you only ever see your own data — no extra filtering needed. Admins see everything.
 
+### Rate Limiting
+Some endpoints are rate-limited to prevent abuse and ensure fair usage. Limits vary by endpoint type:
+- **Auth** (login/register) — 5 requests per minute
+- **General APIs** — 20 requests per minute
+- **Audit Logs** — 10 requests per minute
+
+If you hit a limit, you'll receive a `429 Too Many Requests` response. Wait a moment and try again.
+
 ### Error Responses
 All errors are returned in a consistent format:
 ```json
 { "error": "Short message", "details": "More context if available" }
 ```
-Common codes: `401` unauthorized, `403` forbidden, `404` not found, `422` invalid input.
+Common codes: `401` unauthorized, `403` forbidden, `404` not found, `422` invalid input, `429` rate limit exceeded.
 """,
     lifespan=lifespan,
 )
 
 register_exception_handlers(app)
+
+# Attach limiter state so slowapi can find it on each request
+app.state.limiter = limiter
+app.add_middleware(SlowAPIMiddleware)
 
 app.add_middleware(
     CORSMiddleware,

@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 from typing import Optional
 from datetime import date
 
 from app.core.database import get_db
+from app.core.limiter import limiter
 from app.dependencies.auth import get_current_user, require_permission
 from app.models.user import User
 from app.schemas.financial_record import (
@@ -34,10 +35,14 @@ Adds a new income or expense entry linked to the authenticated user.
 The `amount` must be a positive number. The `type` field is either `income` or `expense`. Use `category` to group records (e.g. "Salary", "Rent", "Freelance").
 
 This endpoint is available to **Analysts** and **Admins**. Viewers do not have write access.
+
+> **Rate limited:** 20 requests per minute to ensure fair usage.
 """,
     dependencies=[Depends(require_permission("create_record"))],
 )
+@limiter.limit("20/minute")
 def create_record(
+    request: Request,
     data: RecordCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -64,10 +69,14 @@ Returns a paginated list of financial records with optional filters.
 - `type` — filter by `income` or `expense`
 
 Results are paginated. Use `limit` and `offset` to navigate large datasets.
+
+> **Rate limited:** 20 requests per minute to ensure fair usage.
 """,
     dependencies=[Depends(require_permission("read_record"))],
 )
+@limiter.limit("20/minute")
 def list_records(
+    request: Request,
     date_from: Optional[date] = Query(None, description="Start of date range (YYYY-MM-DD)"),
     date_to: Optional[date] = Query(None, description="End of date range (YYYY-MM-DD)"),
     category: Optional[str] = Query(None, description="Filter by category name"),
@@ -97,10 +106,14 @@ def list_records(
 Fetches a single financial record by its ID.
 
 Viewers and Analysts can only access their own records — if you try to fetch someone else's record, you'll get a `404`. Admins can fetch any record regardless of who created it.
+
+> **Rate limited:** 20 requests per minute.
 """,
     dependencies=[Depends(require_permission("read_record"))],
 )
+@limiter.limit("20/minute")
 def get_record(
+    request: Request,
     record_id: str,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -122,9 +135,13 @@ Updates one or more fields on an existing record. All fields in the request body
 Analysts can only update their own records. Admins can update any record. Viewers do not have update access.
 
 Only send the fields you want to change — untouched fields stay as they are.
+
+> **Rate limited:** 20 requests per minute.
 """,
 )
+@limiter.limit("20/minute")
 def update_record(
+    request: Request,
     record_id: str,
     data: RecordUpdate,
     db: Session = Depends(get_db),
@@ -149,10 +166,14 @@ Soft-deletes the record by setting a `deleted_at` timestamp. The data is never p
 This is intentional — financial records need to be kept for audit purposes. A deleted record won't appear in standard list results, but it remains in the database for traceability.
 
 Admins can delete any record. Analysts can only delete their own.
+
+> **Rate limited:** 20 requests per minute.
 """,
     dependencies=[Depends(require_permission("delete_record"))],
 )
+@limiter.limit("20/minute")
 def delete_record(
+    request: Request,
     record_id: str,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),

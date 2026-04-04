@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from jose import JWTError
+from slowapi.errors import RateLimitExceeded
 from sqlalchemy.exc import IntegrityError, OperationalError
 
 from app.exceptions.error_codes import ErrorCode
@@ -85,7 +86,16 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
         request, 500,
         "An unexpected error occurred",
         ErrorCode.INTERNAL_ERROR,
-        None,  
+        None,
+    )
+
+
+async def rate_limit_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+    return _error_response(
+        request, 429,
+        "Too many requests",
+        "RATE_LIMIT_EXCEEDED",
+        f"Rate limit exceeded. Please slow down and try again later.",
     )
 
 def register_exception_handlers(app: FastAPI) -> None:
@@ -95,4 +105,5 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(IntegrityError, integrity_error_handler)
     app.add_exception_handler(OperationalError, db_operational_error_handler)
     app.add_exception_handler(JWTError, jwt_error_handler)
+    app.add_exception_handler(RateLimitExceeded, rate_limit_handler)
     app.add_exception_handler(Exception, unhandled_exception_handler)

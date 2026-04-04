@@ -12,3 +12,4 @@ loguru
 pydantic[email]
 uvloop
 httptools
+slowapi

@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.limiter import limiter
 from app.schemas.auth import RegisterRequest, LoginRequest, LoginResponse
 from app.services.auth_service import AuthService
 
@@ -19,9 +20,12 @@ Creates a new user account and immediately returns a JWT token so you can start 
 The `role_name` field is optional — it defaults to **Viewer** if you leave it out. You can set it to `Analyst` or `Admin` during registration if you need higher access for testing.
 
 The returned `access_token` should be passed as a `Bearer` token in the `Authorization` header on all protected endpoints.
+
+> **Rate limited:** 5 requests per minute per IP to prevent automated abuse.
 """,
 )
-def register(data: RegisterRequest, db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+def register(request: Request, data: RegisterRequest, db: Session = Depends(get_db)):
     service = AuthService(db)
     return service.register_user(data=data)
 
@@ -36,8 +40,11 @@ Verifies the provided email and password, and returns a JWT access token on succ
 Copy the `access_token` from the response and use it as `Bearer <token>` in the `Authorization` header to access all protected APIs.
 
 If the account is inactive or the credentials are wrong, you'll get a `401` response.
+
+> **Rate limited:** 5 requests per minute per IP to prevent brute-force attacks.
 """,
 )
-def login(data: LoginRequest, db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+def login(request: Request, data: LoginRequest, db: Session = Depends(get_db)):
     service = AuthService(db)
     return service.login(data=data)

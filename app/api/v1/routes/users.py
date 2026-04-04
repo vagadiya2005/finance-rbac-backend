@@ -1,9 +1,10 @@
-from typing import Annotated, Optional
+from typing import Optional
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.limiter import limiter
 from app.dependencies.auth import get_current_user, require_permission
 from app.models.user import User
 from app.schemas.user import UserCreate, UserUpdate, UserResponse, UserListResponse, UserRole
@@ -23,10 +24,14 @@ Creates a new user account with the given role. Only Admins can use this.
 This is how you provision accounts for your team — set the role to `Viewer`, `Analyst`, or `Admin` depending on what level of access the person needs. The password is hashed before storage and the role is resolved by name from the database.
 
 If the email is already taken, you'll get a `409` conflict response.
+
+> **Rate limited:** 20 requests per minute.
 """,
     dependencies=[Depends(require_permission("manage_users"))],
 )
+@limiter.limit("20/minute")
 def create_user(
+    request: Request,
     data: UserCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -48,10 +53,14 @@ You can narrow the results using the optional filters:
 - **role** — pick from the dropdown to filter by a specific role (Viewer, Analyst, Admin).
 
 Use `limit` and `offset` to page through results. Default page size is 10.
+
+> **Rate limited:** 20 requests per minute.
 """,
     dependencies=[Depends(require_permission("manage_users"))],
 )
+@limiter.limit("20/minute")
 def list_users(
+    request: Request,
     email: Optional[str] = Query(default=None, description="Partial email search (case-insensitive)"),
     role: Optional[UserRole] = Query(default=None, description="Filter by role"),
     limit: int = Query(default=10, ge=1, le=100, description="Number of results per page"),
@@ -77,10 +86,14 @@ Updates one or more fields on an existing user. Only Admins can do this.
 You can change the user's name, email, role, or toggle their active status. All fields are optional — only send what you want to change.
 
 Changing a user's role takes effect immediately on their next request, since roles are loaded fresh from the database on every API call (not cached in the token).
+
+> **Rate limited:** 20 requests per minute.
 """,
     dependencies=[Depends(require_permission("manage_users"))],
 )
+@limiter.limit("20/minute")
 def update_user(
+    request: Request,
     user_id: str,
     data: UserUpdate,
     db: Session = Depends(get_db),
@@ -98,10 +111,14 @@ def update_user(
 Marks the user as inactive — this is a soft delete, meaning their data stays intact in the database.
 
 A deactivated user will get a `403` error if they try to log in. Their records and audit history are untouched. Only Admins can do this, and the action is recorded in the audit log.
+
+> **Rate limited:** 20 requests per minute.
 """,
     dependencies=[Depends(require_permission("manage_users"))],
 )
+@limiter.limit("20/minute")
 def delete_user(
+    request: Request,
     user_id: str,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
