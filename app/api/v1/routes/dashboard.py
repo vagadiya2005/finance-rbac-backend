@@ -22,7 +22,13 @@ def _is_admin(user: User) -> bool:
     "/summary",
     response_model=SummaryResponse,
     summary="Financial summary",
-    description="Returns total income, total expense, and net balance. Admins see all users' data; others see their own.",
+    description="""
+Returns a high-level snapshot of the user's financial activity: total income, total expenses, net balance, and record count.
+
+Admins get a system-wide summary across all users. Everyone else sees only their own numbers.
+
+This is a good first endpoint to call when building a dashboard home screen.
+""",
     dependencies=[Depends(require_permission("view_analytics"))],
 )
 def get_summary(
@@ -37,7 +43,13 @@ def get_summary(
     "/category-wise",
     response_model=CategoryWiseResponse,
     summary="Spending by category",
-    description="Breaks down income and expenses by category. Admins see system-wide data.",
+    description="""
+Groups all financial records by category and type (income/expense), returning the total amount and record count for each group.
+
+For example, if you have 5 salary entries totalling ₹50,000 and 3 rent entries totalling ₹30,000, you'll see both as separate rows.
+
+Useful for building pie charts or category breakdowns on a dashboard. Admins see data for all users.
+""",
     dependencies=[Depends(require_permission("view_analytics"))],
 )
 def get_category_wise(
@@ -52,7 +64,13 @@ def get_category_wise(
     "/trends",
     response_model=TrendResponse,
     summary="Monthly income and expense trends",
-    description="Shows income vs expense by month. Useful for spotting financial patterns over time.",
+    description="""
+Returns a month-by-month breakdown of income, expenses, and net balance.
+
+Each item in the response covers one calendar month, making it easy to render a line chart or bar graph showing financial trends over time.
+
+Admins get trends for all users combined. Others see only their own history.
+""",
     dependencies=[Depends(require_permission("view_analytics"))],
 )
 def get_trends(
@@ -67,11 +85,17 @@ def get_trends(
     "/recent-activity",
     response_model=RecentActivityResponse,
     summary="Recent transactions",
-    description="Returns the most recent financial records, ordered by date. Defaults to last 10.",
+    description="""
+Returns the most recently created financial records, ordered by creation date (newest first).
+
+Use `limit` to control how many records come back — default is 10, max is 50. Good for a "recent activity" feed on a dashboard.
+
+Admins see the most recent records across all users. Everyone else sees only their own.
+""",
     dependencies=[Depends(require_permission("read_record"))],
 )
 def get_recent_activity(
-    limit: int = Query(default=10, ge=1, le=50, description="Number of records to return"),
+    limit: int = Query(default=10, ge=1, le=50, description="How many recent records to return (max 50)"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):

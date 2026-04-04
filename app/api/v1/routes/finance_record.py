@@ -28,7 +28,13 @@ def _is_admin(user: User) -> bool:
     response_model=RecordResponse,
     status_code=201,
     summary="Create a financial record",
-    description="Adds a new income or expense entry. Amount must be a positive value. Analysts and Admins only.",
+    description="""
+Adds a new income or expense entry linked to the authenticated user.
+
+The `amount` must be a positive number. The `type` field is either `income` or `expense`. Use `category` to group records (e.g. "Salary", "Rent", "Freelance").
+
+This endpoint is available to **Analysts** and **Admins**. Viewers do not have write access.
+""",
     dependencies=[Depends(require_permission("create_record"))],
 )
 def create_record(
@@ -45,16 +51,29 @@ def create_record(
     "",
     response_model=RecordListResponse,
     summary="List financial records",
-    description="Returns paginated records with optional filters. Admins see all records; others see only their own.",
+    description="""
+Returns a paginated list of financial records with optional filters.
+
+**Data scoping by role:**
+- Viewers and Analysts see only their own records.
+- Admins see all records across all users.
+
+**Available filters:**
+- `date_from` / `date_to` — narrow by date range (format: `YYYY-MM-DD`)
+- `category` — exact match on category name (e.g. "Salary")
+- `type` — filter by `income` or `expense`
+
+Results are paginated. Use `limit` and `offset` to navigate large datasets.
+""",
     dependencies=[Depends(require_permission("read_record"))],
 )
 def list_records(
-    date_from: Optional[date] = Query(None, description="Start date (YYYY-MM-DD)"),
-    date_to: Optional[date] = Query(None, description="End date (YYYY-MM-DD)"),
-    category: Optional[str] = Query(None, description="Filter by category"),
-    type: Optional[RecordTypeEnum] = Query(None, description="income or expense"),
-    limit: int = Query(default=20, ge=1, le=100),
-    offset: int = Query(default=0, ge=0),
+    date_from: Optional[date] = Query(None, description="Start of date range (YYYY-MM-DD)"),
+    date_to: Optional[date] = Query(None, description="End of date range (YYYY-MM-DD)"),
+    category: Optional[str] = Query(None, description="Filter by category name"),
+    type: Optional[RecordTypeEnum] = Query(None, description="Filter by type: income or expense"),
+    limit: int = Query(default=20, ge=1, le=100, description="Results per page"),
+    offset: int = Query(default=0, ge=0, description="Results to skip"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -74,7 +93,11 @@ def list_records(
     "/{record_id}",
     response_model=RecordResponse,
     summary="Get a record by ID",
-    description="Returns a single record. Users can only access their own records unless they are Admin.",
+    description="""
+Fetches a single financial record by its ID.
+
+Viewers and Analysts can only access their own records — if you try to fetch someone else's record, you'll get a `404`. Admins can fetch any record regardless of who created it.
+""",
     dependencies=[Depends(require_permission("read_record"))],
 )
 def get_record(
@@ -93,7 +116,13 @@ def get_record(
     "/update/{record_id}",
     response_model=RecordResponse,
     summary="Update a financial record",
-    description="Updates fields on an existing record. Users can only edit their own records unless they are Admin.",
+    description="""
+Updates one or more fields on an existing record. All fields in the request body are optional.
+
+Analysts can only update their own records. Admins can update any record. Viewers do not have update access.
+
+Only send the fields you want to change — untouched fields stay as they are.
+""",
 )
 def update_record(
     record_id: str,
@@ -114,7 +143,13 @@ def update_record(
 @router.patch(
     "/delete/{record_id}",
     summary="Delete a financial record",
-    description="Soft-deletes the record — it remains in the database but is treated as removed.",
+    description="""
+Soft-deletes the record by setting a `deleted_at` timestamp. The data is never physically removed from the database.
+
+This is intentional — financial records need to be kept for audit purposes. A deleted record won't appear in standard list results, but it remains in the database for traceability.
+
+Admins can delete any record. Analysts can only delete their own.
+""",
     dependencies=[Depends(require_permission("delete_record"))],
 )
 def delete_record(

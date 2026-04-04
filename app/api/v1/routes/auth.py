@@ -13,7 +13,13 @@ router = APIRouter()
     response_model=LoginResponse,
     status_code=201,
     summary="Register a new user",
-    description="Creates a new account and returns a JWT token. Default role is Viewer unless specified.",
+    description="""
+Creates a new user account and immediately returns a JWT token so you can start making requests right away.
+
+The `role_name` field is optional — it defaults to **Viewer** if you leave it out. You can set it to `Analyst` or `Admin` during registration if you need higher access for testing.
+
+The returned `access_token` should be passed as a `Bearer` token in the `Authorization` header on all protected endpoints.
+""",
 )
 def register(data: RegisterRequest, db: Session = Depends(get_db)):
     service = AuthService(db)
@@ -24,7 +30,13 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
     "/login",
     response_model=LoginResponse,
     summary="Login and get a token",
-    description="Verifies credentials and returns a JWT token. Use this token as a Bearer header on all protected endpoints.",
+    description="""
+Verifies the provided email and password, and returns a JWT access token on success.
+
+Copy the `access_token` from the response and use it as `Bearer <token>` in the `Authorization` header to access all protected APIs.
+
+If the account is inactive or the credentials are wrong, you'll get a `401` response.
+""",
 )
 def login(data: LoginRequest, db: Session = Depends(get_db)):
     service = AuthService(db)

@@ -15,34 +15,43 @@ router = APIRouter()
 @router.get(
     "/",
     response_model=AuditLogListResponse,
-    summary="Get audit logs",
-    description=(
-        "Returns audit logs with filtering support.\n\n"
-        "- **Admin** → can view all logs; all filter params are honoured.\n"
-        "- **Analyst** → can view only their own logs; `user_id` param is ignored "
-        "and always forced to the caller's own ID.\n"
-        "- **Viewer** → access denied (403 Forbidden)."
-    ),
+    summary="List audit logs",
+    description="""
+Returns a paginated list of system activity logs — every significant action (login, record creation, user management, etc.) is recorded here.
+
+**Access by role:**
+- **Admin** — can see all logs across all users. All filter parameters work as expected.
+- **Analyst** — can only see their own activity. The `user_id` filter is silently ignored and always set to their own ID.
+- **Viewer** — no access. Returns `403 Forbidden`.
+
+**Available filters:**
+- `user_id` — filter logs for a specific user (Admin only)
+- `entity` — pick from the dropdown: `User` or `FinancialRecord`
+- `action` — pick from the dropdown: e.g. `LOGIN`, `CREATE_USER`, `SOFT_DELETE`
+- `ip_address` — partial match on the IP address that made the request
+
+All filters are optional. Without any filters, you get the latest logs ordered by time (newest first).
+""",
 )
 def list_audit_logs(
     user_id: Optional[str] = Query(
         default=None,
-        description="Filter by user ID (Admin only — ignored for Analysts)",
+        description="Filter by user ID. Admins only — Analysts always see their own logs regardless.",
     ),
     entity: Optional[AuditEntity] = Query(
         default=None,
-        description="Filter by entity type",
+        description="Filter by the type of object that was affected (User or FinancialRecord)",
     ),
     action: Optional[AuditAction] = Query(
         default=None,
-        description="Filter by action type",
+        description="Filter by the action that was performed (e.g. LOGIN, CREATE_USER)",
     ),
     ip_address: Optional[str] = Query(
         default=None,
-        description="Partial, case-insensitive IP address filter",
+        description="Partial IP address to search for (e.g. '192.168' matches all IPs in that subnet)",
     ),
-    limit: int = Query(default=10, ge=1, le=100, description="Page size"),
-    offset: int = Query(default=0, ge=0, description="Records to skip"),
+    limit: int = Query(default=10, ge=1, le=100, description="Number of logs per page"),
+    offset: int = Query(default=0, ge=0, description="Number of logs to skip for pagination"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -61,13 +70,12 @@ def list_audit_logs(
 @router.get(
     "/entities",
     response_model=List[str],
-    summary="Get distinct entity types",
-    description=(
-        "Returns all distinct entity names present in audit logs.\n\n"
-        "- **Admin** → values from all logs.\n"
-        "- **Analyst** → values from their own logs only.\n"
-        "- **Viewer** → 403 Forbidden."
-    ),
+    summary="Get available entity types",
+    description="""
+Returns the list of distinct entity types that appear in the audit logs. Useful for populating a filter dropdown on a frontend.
+
+Admins get values from all logs. Analysts only see entity types from their own activity. Viewers get `403`.
+""",
 )
 def get_entities(
     db: Session = Depends(get_db),
@@ -80,13 +88,12 @@ def get_entities(
 @router.get(
     "/actions",
     response_model=List[str],
-    summary="Get distinct action types",
-    description=(
-        "Returns all distinct action names present in audit logs.\n\n"
-        "- **Admin** → values from all logs.\n"
-        "- **Analyst** → values from their own logs only.\n"
-        "- **Viewer** → 403 Forbidden."
-    ),
+    summary="Get available action types",
+    description="""
+Returns the list of distinct action types recorded in the audit logs. Useful for populating a filter dropdown on a frontend.
+
+Admins get values from all logs. Analysts only see actions from their own activity. Viewers get `403`.
+""",
 )
 def get_actions(
     db: Session = Depends(get_db),

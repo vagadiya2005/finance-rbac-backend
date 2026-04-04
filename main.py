@@ -20,20 +20,32 @@ app = FastAPI(
     title="Finance RBAC Backend",
     version="1.0.0",
     description="""
-Backend system to manage financial records with **role-based access control** and simple analytics.
+A backend system for managing personal and team financial records, built with role-based access control (RBAC) and a clean layered architecture.
 
-### Roles & Access
-| Role | What they can do |
-|------|-----------------|
-| **Viewer** | Read their own financial records |
-| **Analyst** | Read + create + update records, view dashboard |
-| **Admin** | Everything — including managing users and viewing all data |
+Each user belongs to one of three roles. Their role determines which APIs they can call and which data they can see.
 
-### Auth
-All protected endpoints require a `Bearer` token from `/api/auth/login`.
+### Roles
+| Role | Permissions |
+|------|-------------|
+| **Viewer** | Can read their own financial records. No write access. |
+| **Analyst** | Can create, read, and update records. Can also access the dashboard and analytics. |
+| **Admin** | Full access — manages users, sees all records across the system, and can view audit logs. |
 
-### Errors
-All errors follow the format: `{ "error": "...", "details": "..." }`
+### How to Authenticate
+1. Call `POST /api/auth/register` to create an account, or `POST /api/auth/login` if you already have one.
+2. Copy the `access_token` from the response.
+3. Click **Authorize** (top right of this page) and paste the token as: `Bearer <your_token>`.
+4. All protected endpoints will now work.
+
+### Data Scoping
+Most read endpoints are automatically scoped by role. If you are a Viewer or Analyst, you only ever see your own data — no extra filtering needed. Admins see everything.
+
+### Error Responses
+All errors are returned in a consistent format:
+```json
+{ "error": "Short message", "details": "More context if available" }
+```
+Common codes: `401` unauthorized, `403` forbidden, `404` not found, `422` invalid input.
 """,
     lifespan=lifespan,
 )
