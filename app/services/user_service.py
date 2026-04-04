@@ -1,3 +1,4 @@
+from typing import Optional
 from loguru import logger
 from app.core.security import hash_password
 from app.models.user import User
@@ -73,9 +74,15 @@ class UserService:
         logger.info(f"Admin {admin_id} created user {user.email}")
         return user
 
-    def list_all_users(self, limit: int, offset: int) -> UserListResponse:
-        users =  self.user_repo.list_users(limit=limit, offset=offset)
-        total =  self.user_repo.conut_users()
+    def list_all_users(
+        self,
+        limit: int,
+        offset: int,
+        email: Optional[str] = None,
+        role: Optional[str] = None,
+    ) -> UserListResponse:
+        users = self.user_repo.list_users(limit=limit, offset=offset, email=email, role=role)
+        total = self.user_repo.conut_users(email=email, role=role)
         return UserListResponse(
             total=total,
             limit=limit,

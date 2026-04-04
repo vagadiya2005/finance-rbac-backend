@@ -1,7 +1,15 @@
+from enum import Enum
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from typing import Optional, List
 from datetime import datetime
 from app.values.default_values import DEFAULT_USER_ROLE
+
+
+class UserRole(str, Enum):
+    """Valid role names — drives the dropdown in Swagger UI."""
+    Viewer  = "Viewer"
+    Analyst = "Analyst"
+    Admin   = "Admin"
 
 
 class RoleResponse(BaseModel):

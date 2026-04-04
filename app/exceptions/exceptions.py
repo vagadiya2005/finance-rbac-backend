@@ -14,8 +14,6 @@ class AppException(Exception):
         self.status_code = status_code
         super().__init__(error)
 
-
-# 401
 class UnauthorizedException(AppException):
     def __init__(self, error: str = "Authentication required", details: str | None = None):
         super().__init__(error, ErrorCode.UNAUTHORIZED, details, 401)
@@ -26,21 +24,18 @@ class InvalidTokenException(AppException):
         super().__init__("Invalid or expired token", ErrorCode.INVALID_TOKEN, details, 401)
 
 
-# 403 
 class ForbiddenException(AppException):
     def __init__(self, permission: str | None = None):
         detail = f"Missing permission: {permission}" if permission else None
         super().__init__("Access forbidden", ErrorCode.FORBIDDEN, detail, 403)
 
 
-# 404 
 class NotFoundException(AppException):
     def __init__(self, resource: str = "Resource", identifier: str | None = None):
         detail = f"{resource} '{identifier}' does not exist" if identifier else None
         super().__init__(f"{resource} not found", ErrorCode.NOT_FOUND, detail, 404)
 
 
-# 409 
 class AlreadyExistsException(AppException):
     def __init__(self, resource: str = "Resource", field: str | None = None):
         detail = f"{field} is already taken" if field else None
@@ -55,13 +50,11 @@ class InvalidCredentialsException(AppException):
             status_code=401,
         )
 
-# 422 
 class InvalidInputException(AppException):
     def __init__(self, details: str):
         super().__init__("Invalid input", ErrorCode.INVALID_INPUT, details, 422)
 
 
-# 4xx
 class InsufficientFundsException(AppException):
     def __init__(self, available: str, required: str):
         super().__init__(
@@ -70,7 +63,6 @@ class InsufficientFundsException(AppException):
             f"Available: {available}, Required: {required}",
             400,
         )
-
 
 class AccountInactiveException(AppException):
     def __init__(self):

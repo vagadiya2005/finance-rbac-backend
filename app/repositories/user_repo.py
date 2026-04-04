@@ -1,5 +1,6 @@
 from typing import Optional
 from sqlalchemy import select, func
+from sqlalchemy.orm import Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.user import User
 from app.models.role import Role
@@ -16,6 +17,15 @@ class UserRepository(BaseRepository[User]):
     def __init__(self, db):
         super().__init__(model=User, db=db)
 
+    def _apply_filters(self, query: Query, email: Optional[str], role: Optional[str]) -> Query:
+        """Apply optional filters to a User query. Role join is skipped when not needed."""
+        if email:
+            query = query.filter(User.email.ilike(f"%{email}%"))
+        if role:
+            query = query.join(Role, User.role_id == Role.id).filter(Role.name == role)
+        return query
+
+
     def get_user_by_id(self, user_id: str) -> User | None:
         user = self.db.query(User).filter(User.id == user_id, User.is_active == True).first()
         return user
@@ -24,13 +34,26 @@ class UserRepository(BaseRepository[User]):
         user = self.db.query(User).filter(User.email == email, User.is_active == True).first()
         return user
 
-    def list_users(self,limit: int, offset: int):
-        users = self.db.query(User).limit(limit).offset(offset).all()
-        return users
-    
-    def conut_users(self) -> int | None:
-        number_of_users = self.db.execute(select(func.count(User.id)))
-        return number_of_users.scalar_one()
+
+    def list_users(
+        self,
+        limit: int,
+        offset: int,
+        email: Optional[str] = None,
+        role: Optional[str] = None,
+    ) -> list[User]:
+        query = self.db.query(User)
+        query = self._apply_filters(query, email=email, role=role)
+        return query.offset(offset).limit(limit).all()
+
+    def conut_users(
+        self,
+        email: Optional[str] = None,
+        role: Optional[str] = None,
+    ) -> int:
+        query = self.db.query(func.count(User.id))
+        query = self._apply_filters(query, email=email, role=role)
+        return query.scalar() or 0
     
     def create_user(self, user: User) -> User | None:
         self.db.add(user)
