@@ -13,6 +13,7 @@ from app.services.dashboard_service import DashBoardService
 
 router = APIRouter()
 
+
 def _is_admin(user: User) -> bool:
     return user.role and user.role.name == "Admin"
 
@@ -20,12 +21,8 @@ def _is_admin(user: User) -> bool:
 @router.get(
     "/summary",
     response_model=SummaryResponse,
-    summary="Overall financial summary",
-    description=(
-        "Returns total income, total expense, and net balance. "
-        "Computed via SQL SUM — no Python-level iteration. "
-        "Requires 'view_analytics' permission."
-    ),
+    summary="Financial summary",
+    description="Returns total income, total expense, and net balance. Admins see all users' data; others see their own.",
     dependencies=[Depends(require_permission("view_analytics"))],
 )
 def get_summary(
@@ -33,14 +30,14 @@ def get_summary(
     current_user: User = Depends(get_current_user),
 ):
     service = DashBoardService(db)
-    return  service.get_summary(current_user, is_admin=_is_admin(current_user))
+    return service.get_summary(current_user, is_admin=_is_admin(current_user))
 
 
 @router.get(
     "/category-wise",
     response_model=CategoryWiseResponse,
-    summary="Category-wise breakdown",
-    description="SQL GROUP BY on category and record type.",
+    summary="Spending by category",
+    description="Breaks down income and expenses by category. Admins see system-wide data.",
     dependencies=[Depends(require_permission("view_analytics"))],
 )
 def get_category_wise(
@@ -54,8 +51,8 @@ def get_category_wise(
 @router.get(
     "/trends",
     response_model=TrendResponse,
-    summary="Monthly income/expense trends",
-    description="SQL GROUP BY year and month using EXTRACT().",
+    summary="Monthly income and expense trends",
+    description="Shows income vs expense by month. Useful for spotting financial patterns over time.",
     dependencies=[Depends(require_permission("view_analytics"))],
 )
 def get_trends(
@@ -69,12 +66,12 @@ def get_trends(
 @router.get(
     "/recent-activity",
     response_model=RecentActivityResponse,
-    summary="Recent financial activity",
-    description="Returns the most recent N records ordered by creation time.",
+    summary="Recent transactions",
+    description="Returns the most recent financial records, ordered by date. Defaults to last 10.",
     dependencies=[Depends(require_permission("read_record"))],
 )
 def get_recent_activity(
-    limit: int = Query(default=10, ge=1, le=50),
+    limit: int = Query(default=10, ge=1, le=50, description="Number of records to return"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):

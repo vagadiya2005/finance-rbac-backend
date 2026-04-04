@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Annotated, Optional
+
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
+
 from app.core.database import get_db
 from app.dependencies.auth import get_current_user, require_permission
 from app.models.user import User
@@ -10,17 +11,15 @@ from app.services.user_service import UserService
 
 router = APIRouter()
 
-# Reusable admin permission dependency
-AdminRequired = Depends(require_permission("manage_users"))
 
 @router.post(
     "/create",
     response_model=UserResponse,
     status_code=201,
-    summary="Create a new user (Admin only)",
+    summary="Create a user",
+    description="Creates a new user with the specified role. Admin only.",
     dependencies=[Depends(require_permission("manage_users"))],
 )
-
 def create_user(
     data: UserCreate,
     db: Session = Depends(get_db),
@@ -34,19 +33,15 @@ def create_user(
 @router.get(
     "/",
     response_model=UserListResponse,
-    summary="List all users with optional filters (Admin only)",
-    description=(
-        "Returns a paginated list of users. "
-        "Supports optional filtering by **email** (case-insensitive partial match) "
-        "and **role** (exact role name, e.g. `Viewer`, `Analyst`, `Admin`)."
-    ),
+    summary="List users",
+    description="Returns a paginated list of users. Filter by email (partial match) or role. Admin only.",
     dependencies=[Depends(require_permission("manage_users"))],
 )
 def list_users(
-    email: Optional[str] = Query(default=None, description="Partial, case-insensitive email filter"),
+    email: Optional[str] = Query(default=None, description="Partial email search"),
     role: Optional[UserRole] = Query(default=None, description="Filter by role"),
-    limit: int = Query(default=10, ge=1, le=100, description="Maximum number of results to return"),
-    offset: int = Query(default=0, ge=0, description="Number of records to skip for pagination"),
+    limit: int = Query(default=10, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
 ):
     service = UserService(db)
@@ -61,7 +56,8 @@ def list_users(
 @router.patch(
     "/update/{user_id}",
     response_model=UserResponse,
-    summary="Update a user (Admin only)",
+    summary="Update a user",
+    description="Updates a user's name, email, role, or active status. Admin only.",
     dependencies=[Depends(require_permission("manage_users"))],
 )
 def update_user(
@@ -77,7 +73,8 @@ def update_user(
 
 @router.patch(
     "/delete/{user_id}",
-    summary="Deactivate a user (Admin only — soft delete)",
+    summary="Deactivate a user",
+    description="Deactivates a user account (soft delete — data is kept). Admin only.",
     dependencies=[Depends(require_permission("manage_users"))],
 )
 def delete_user(
@@ -86,4 +83,4 @@ def delete_user(
     current_user: User = Depends(get_current_user),
 ):
     service = UserService(db)
-    return  service.soft_delete_user(user_id, admin_id=current_user.id)
+    return service.soft_delete_user(user_id, admin_id=current_user.id)

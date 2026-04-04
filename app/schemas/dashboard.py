@@ -5,7 +5,6 @@ from datetime import datetime
 
 
 class SummaryResponse(BaseModel):
-    """Overall financial summary computed via SQL aggregation (not Python loops)."""
     total_income: Decimal
     total_expense: Decimal
     net_balance: Decimal
@@ -31,7 +30,6 @@ class CategoryBreakdown(BaseModel):
 
 
 class CategoryWiseResponse(BaseModel):
-    """Category-wise aggregation using SQL GROUP BY."""
     items: List[CategoryBreakdown]
 
 
@@ -44,7 +42,6 @@ class MonthlyTrend(BaseModel):
 
 
 class TrendResponse(BaseModel):
-    """Monthly aggregation trends using SQL GROUP BY on date columns."""
     items: List[MonthlyTrend]
 
 
@@ -59,5 +56,4 @@ class RecentActivity(BaseModel):
 
 
 class RecentActivityResponse(BaseModel):
-    """The most recent N financial records for the authenticated user."""
     items: List[RecentActivity]

@@ -11,38 +11,35 @@ from app.exceptions.exception_handlers import register_exception_handlers
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)   # ← only runs on actual server start
+    Base.metadata.create_all(bind=engine)
     yield
     engine.dispose()
 
 
 app = FastAPI(
-    title="Finance Data Processing & Access Control",
+    title="Finance RBAC Backend",
     version="1.0.0",
     description="""
-A production-grade fintech backend with:
+Backend system to manage financial records with **role-based access control** and simple analytics.
 
-- **JWT Authentication** — token contains only `user_id`
-- **DB-Driven RBAC** — roles and permissions fetched fresh on every request
-- **Decimal Money Handling** — IEEE 754 float issues avoided
-- **Soft Delete** — financial records are never physically removed
-- **SQL Aggregations** — dashboard analytics via SUM/GROUP BY at DB level
-- **Audit Logging** — immutable trail of all significant actions
+### Roles & Access
+| Role | What they can do |
+|------|-----------------|
+| **Viewer** | Read their own financial records |
+| **Analyst** | Read + create + update records, view dashboard |
+| **Admin** | Everything — including managing users and viewing all data |
 
-### Roles
-| Role | Permissions |
-|------|-------------|
-| Viewer | read_record |
-| Analyst | read_record, view_analytics |
-| Admin | All permissions including manage_users |
+### Auth
+All protected endpoints require a `Bearer` token from `/api/auth/login`.
 
+### Errors
+All errors follow the format: `{ "error": "...", "details": "..." }`
 """,
     lifespan=lifespan,
 )
 
 register_exception_handlers(app)
 
-# ── Middleware ────────────────────────────────────────────────────────────
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],

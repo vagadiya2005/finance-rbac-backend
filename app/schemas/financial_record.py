@@ -73,7 +73,23 @@ class RecordResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    model_config = {"from_attributes": True}
+    model_config = {
+        "from_attributes": True,
+        "json_schema_extra": {
+            "example": {
+                "id": "rec_001",
+                "user_id": "usr_001",
+                "amount": "1500.0000",
+                "type": "income",
+                "category": "Salary",
+                "date": "2024-01-15",
+                "description": "Monthly salary deposit",
+                "deleted_at": None,
+                "created_at": "2024-01-15T09:00:00Z",
+                "updated_at": "2024-01-15T09:00:00Z",
+            }
+        },
+    }
 
 
 class RecordListResponse(BaseModel):

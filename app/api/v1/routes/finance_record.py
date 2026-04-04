@@ -20,7 +20,6 @@ router = APIRouter()
 
 
 def _is_admin(user: User) -> bool:
-    """Helper: check if user's role is Admin (by role name via eager-loaded role)."""
     return user.role and user.role.name == "Admin"
 
 
@@ -29,7 +28,7 @@ def _is_admin(user: User) -> bool:
     response_model=RecordResponse,
     status_code=201,
     summary="Create a financial record",
-    description="Creates a new income or expense record for the authenticated user.",
+    description="Adds a new income or expense entry. Amount must be a positive value. Analysts and Admins only.",
     dependencies=[Depends(require_permission("create_record"))],
 )
 def create_record(
@@ -45,26 +44,15 @@ def create_record(
 @router.get(
     "",
     response_model=RecordListResponse,
-    summary="List financial records with filters",
-    description=(
-        "Returns paginated records. Admins see all records; "
-        "Viewers/Analysts see only their own."
-    ),
+    summary="List financial records",
+    description="Returns paginated records with optional filters. Admins see all records; others see only their own.",
     dependencies=[Depends(require_permission("read_record"))],
 )
 def list_records(
-    date_from: Optional[date] = Query(
-        None,
-        description="Start date (YYYY-MM-DD)",
-        examples="2026-04-01"
-    ),
-    date_to: Optional[date] = Query(
-        None,
-        description="End date (YYYY-MM-DD)",
-        examples="2026-04-10"
-    ),
-    category: Optional[str] = Query(None),
-    type: Optional[RecordTypeEnum] = Query(None),
+    date_from: Optional[date] = Query(None, description="Start date (YYYY-MM-DD)"),
+    date_to: Optional[date] = Query(None, description="End date (YYYY-MM-DD)"),
+    category: Optional[str] = Query(None, description="Filter by category"),
+    type: Optional[RecordTypeEnum] = Query(None, description="income or expense"),
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
@@ -85,7 +73,8 @@ def list_records(
 @router.get(
     "/{record_id}",
     response_model=RecordResponse,
-    summary="Get a single record by ID",
+    summary="Get a record by ID",
+    description="Returns a single record. Users can only access their own records unless they are Admin.",
     dependencies=[Depends(require_permission("read_record"))],
 )
 def get_record(
@@ -104,12 +93,13 @@ def get_record(
     "/update/{record_id}",
     response_model=RecordResponse,
     summary="Update a financial record",
+    description="Updates fields on an existing record. Users can only edit their own records unless they are Admin.",
 )
 def update_record(
     record_id: str,
     data: RecordUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_permission("update_record")),  # ✅ FIX
+    current_user: User = Depends(require_permission("update_record")),
 ):
     service = FinancialRecordService(db)
     record = service.update_record(
@@ -120,10 +110,11 @@ def update_record(
     )
     return RecordResponse.model_validate(record)
 
+
 @router.patch(
     "/delete/{record_id}",
-    summary="Soft delete a financial record",
-    description="Marks the record as deleted without removing it from the database.",
+    summary="Delete a financial record",
+    description="Soft-deletes the record — it remains in the database but is treated as removed.",
     dependencies=[Depends(require_permission("delete_record"))],
 )
 def delete_record(
