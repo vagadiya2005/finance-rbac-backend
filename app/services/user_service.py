@@ -3,13 +3,15 @@ from loguru import logger
 from app.core.security import hash_password
 from app.models.user import User
 from app.models.audit_log import AuditLog
-from app.repositories.user_repo import UserRepository, RoleRepository
+from app.repositories.user_repo import UserRepository
+from app.repositories.role_repo import RoleRepository
 from app.repositories.audit_log_repo import AuditLogRepository
 from app.schemas.user import UserCreate, UserUpdate, UserResponse, UserListResponse
 from app.core.transaction import transaction
 from app.utils.id import generate_id
 from app.utils.timezone import utc_now
-from app.exceptions.exceptions import NotFoundException, InvalidInputException,AlreadyExistsException
+from app.values.constants import AuditAction, AuditEntity
+from app.exceptions.exceptions import NotFoundException, InvalidInputException, AlreadyExistsException
 
 class UserService:
 
@@ -60,8 +62,8 @@ class UserService:
         audit_log = AuditLog(
             id=generate_id(),
             user_id=admin_id,
-            action="CREATE_USER",
-            entity="User",
+            action=AuditAction.CreateUser.value,
+            entity=AuditEntity.User.value,
             entity_id=str(user.id),
             details=f"Admin created user with role: {role.name}",
             timestamp=user.created_at,
@@ -108,10 +110,10 @@ class UserService:
             audit_log = AuditLog(
                 id=generate_id(),
                 user_id=admin_id,
-                action="UPDATE_USER",
-                entity="User",
+                action=AuditAction.UpdateUser.value,
+                entity=AuditEntity.User.value,
                 entity_id=str(user_id),
-                timestamp=utc_now(),        
+                timestamp=utc_now(),
             )
 
             self.audit_repo.create_audit_log(audit_log=audit_log)
@@ -135,8 +137,8 @@ class UserService:
             audit_log = AuditLog(
                 id=generate_id(),
                 user_id=admin_id,
-                action="DEACTIVATE_USER",
-                entity="User",
+                action=AuditAction.DeactivateUser.value,
+                entity=AuditEntity.User.value,
                 entity_id=str(user_id),
                 timestamp=utc_now(),
             )

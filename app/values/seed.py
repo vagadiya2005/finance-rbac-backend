@@ -1,15 +1,22 @@
+from app.values.constants import Permission, Role
+
 PERMISSIONS = [
-    ("create_record", "Create financial records"),
-    ("read_record",   "Read financial records"),
-    ("update_record", "Update financial records"),
-    ("delete_record", "Soft-delete financial records"),
-    ("view_analytics","Access dashboard analytics"),
-    ("manage_users",  "Create, update, deactivate users (Admin only)"),
+    (Permission.create_record.value,  "Create financial records"),
+    (Permission.read_record.value,    "Read financial records"),
+    (Permission.update_record.value,  "Update financial records"),
+    (Permission.delete_record.value,  "Soft-delete financial records"),
+    (Permission.view_analytics.value, "Access dashboard analytics"),
+    (Permission.manage_users.value,   "Create, update, deactivate users (Admin only)"),
 ]
 
 
 ROLE_PERMISSIONS = {
-    "Viewer":  ["read_record"],
-    "Analyst": ["read_record", "create_record", "update_record", "view_analytics"],
-    "Admin":   [p[0] for p in PERMISSIONS],  # All permissions
+    Role.Viewer.value:  [Permission.read_record.value],
+    Role.Analyst.value: [
+        Permission.read_record.value,
+        Permission.create_record.value,
+        Permission.update_record.value,
+        Permission.view_analytics.value,
+    ],
+    Role.Admin.value: [p[0] for p in PERMISSIONS],  # All permissions
 }

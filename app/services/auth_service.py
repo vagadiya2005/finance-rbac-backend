@@ -2,17 +2,19 @@ from loguru import logger
 from app.core.security import hash_password, verify_password, create_access_token
 from app.core.config import settings
 from app.models.user import User
-from app.repositories.user_repo import UserRepository, RoleRepository
+from app.repositories.user_repo import UserRepository
 from app.repositories.audit_log_repo import AuditLogRepository
+from app.repositories.role_repo import RoleRepository
 from app.schemas.auth import RegisterRequest, LoginRequest
 from app.models.audit_log import AuditLog
 from app.core.transaction import transaction
 from app.utils.id import generate_id
 from app.utils.timezone import utc_now
+from app.values.constants import Role, AuditAction, AuditEntity
 from app.exceptions.exceptions import (
-    AlreadyExistsException, 
-    NotFoundException, 
-    InvalidCredentialsException, 
+    AlreadyExistsException,
+    NotFoundException,
+    InvalidCredentialsException,
     AccountInactiveException,
     )
 
@@ -53,7 +55,7 @@ class AuthService:
         # Resolve role — default to Viewer if not found
         role = self.role_repo.get_role_by_name(name=data.role_name)
         if not role:
-            role = self.role_repo.get_role_by_name(name="Viewer")
+            role = self.role_repo.get_role_by_name(name=Role.Viewer.value)
         if not role:
             raise NotFoundException(
                 resource="Default role"
@@ -74,8 +76,8 @@ class AuthService:
         audit_log = AuditLog(
                 id=generate_id(),
                 user_id=user.id,
-                action="REGISTER",
-                entity="User",
+                action=AuditAction.Register.value,
+                entity=AuditEntity.User.value,
                 entity_id=user.id,
                 details=f"User registered with role: {role.name}",
                 timestamp=user.created_at,
@@ -113,8 +115,8 @@ class AuthService:
         audit_log = AuditLog(
             id=generate_id(),
             user_id=user.id,
-            action="LOGIN",
-            entity="User",
+            action=AuditAction.Login.value,
+            entity=AuditEntity.User.value,
             entity_id=str(user.id),
             details="User logged in",
             timestamp=utc_now(),

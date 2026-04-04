@@ -1,24 +1,18 @@
 from typing import Optional
 from sqlalchemy import select, func
 from sqlalchemy.orm import Query
-from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.user import User
 from app.models.role import Role
 from app.models.permission import Permission
 from app.models.role_permission import RolePermission
 from app.repositories.base import BaseRepository
 from app.schemas.user import UserUpdate
-from app.repositories.role_repo import RoleRepository
-from fastapi import HTTPException
-
-
 
 class UserRepository(BaseRepository[User]):
     def __init__(self, db):
         super().__init__(model=User, db=db)
 
     def _apply_filters(self, query: Query, email: Optional[str], role: Optional[str]) -> Query:
-        """Apply optional filters to a User query. Role join is skipped when not needed."""
         if email:
             query = query.filter(User.email.ilike(f"%{email}%"))
         if role:

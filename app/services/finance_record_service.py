@@ -14,6 +14,7 @@ from app.schemas.financial_record import (
 from app.core.transaction import transaction
 from app.utils.id import generate_id
 from app.utils.timezone import utc_now
+from app.values.constants import AuditAction, AuditEntity
 from app.exceptions.exceptions import NotFoundException
 
 
@@ -48,8 +49,8 @@ class FinancialRecordService:
         audit_log = AuditLog(
             id=generate_id(),
             user_id=current_user.id,
-            action="CREATE",
-            entity="FinancialRecord",
+            action=AuditAction.Create.value,
+            entity=AuditEntity.FinancialRecord.value,
             entity_id=str(record.id),
             details=f"type={record.type} amount={record.amount} category={record.category}",
             timestamp=record.created_at,
@@ -108,8 +109,8 @@ class FinancialRecordService:
             audit_log = AuditLog(
                 id=generate_id(),
                 user_id=current_user.id,
-                action="UPDATE",
-                entity="FinancialRecord",
+                action=AuditAction.Update.value,
+                entity=AuditEntity.FinancialRecord.value,
                 entity_id=str(record_id),
                 details=f"Record {record_id} updated by user {current_user.id}",
                 timestamp=utc_now(),
@@ -133,8 +134,8 @@ class FinancialRecordService:
             audit_log = AuditLog(
                 id=generate_id(),
                 user_id=current_user.id,
-                action="SOFT_DELETE",
-                entity="FinancialRecord",
+                action=AuditAction.SoftDelete.value,
+                entity=AuditEntity.FinancialRecord.value,
                 entity_id=record_id,
                 details=f"Record {record_id} soft-deleted by user {current_user.id}",
                 timestamp=utc_now(),
