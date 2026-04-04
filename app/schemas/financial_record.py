@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field, field_validator
-from typing import Optional, List, Union
+from typing import Optional, List
 from datetime import datetime
 from datetime import date as dt_date
 from decimal import Decimal
@@ -17,6 +17,12 @@ class RecordCreate(BaseModel):
     category: str = Field(..., min_length=1, max_length=100)
     date: dt_date
     description: Optional[str] = Field(None, max_length=1000)
+
+    @field_validator("amount")
+    def validate_amount_positive(cls, v):
+        if v <= 0:
+            raise ValueError("amount must be greater than 0")
+        return v
 
     @field_validator("category")
     def clean_category(cls, v):
