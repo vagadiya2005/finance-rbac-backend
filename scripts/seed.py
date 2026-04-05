@@ -46,20 +46,20 @@ def seed():
         sample_users = [
             {
                 "name": "Admin User",
-                "email": "admin@gmail.com",
-                "password": "123",
+                "email": "admin@fintech.com",
+                "password": "T42#@fwDER3",
                 "role": "Admin",
             },
             {
                 "name": "Alice Analyst",
                 "email": "alice@fintech.com",
-                "password": "123",
+                "password": "@efWe3KT42f",
                 "role": "Analyst",
             },
             {
                 "name": "Victor Viewer",
                 "email": "victor@fintech.com",
-                "password": "123",
+                "password": "5FqFE232nVg",
                 "role": "Viewer",
             },
         ]

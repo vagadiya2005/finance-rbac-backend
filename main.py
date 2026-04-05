@@ -34,10 +34,22 @@ Each user belongs to one of three roles. Their role determines which APIs they c
 | **Admin** | Full access — manages users, sees all records across the system, and can view audit logs. |
 
 ### How to Authenticate
-1. Call `POST /api/auth/register` to create an account, or `POST /api/auth/login` if you already have one.
+1. Call `POST /api/v1/auth/register` to create an account, or `POST /api/v1/auth/login` if you already have one.
 2. Copy the `access_token` from the response.
 3. Click **Authorize** (top right of this page) and paste the token as: `Bearer <your_token>`.
 4. All protected endpoints will now work.
+
+### Test Accounts
+
+The following accounts are pre-seeded and ready to use — no registration needed:
+
+| Email | Password | Role |
+|---|---|---|
+| admin@fintech.com | T42#@fwDER3 | Admin |
+| alice@fintech.com | @efWe3KT42f | Analyst |
+| victor@fintech.com | 5FqFE232nVg | Viewer |
+
+Use `POST /api/v1/auth/login` with any of these, then click **Authorize** above.
 
 ### Data Scoping
 Most read endpoints are automatically scoped by role. If you are a Viewer or Analyst, you only ever see your own data — no extra filtering needed. Admins see everything.

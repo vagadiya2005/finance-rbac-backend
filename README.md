@@ -196,9 +196,9 @@ python -m scripts.seed
 Sample accounts created by the seed:
 | Email | Password | Role |
 |---|---|---|
-| admin@gmail.com | 123 | Admin |
-| alice@fintech.com | 123 | Analyst |
-| victor@fintech.com | 123 | Viewer |
+| admin@fintech.com | T42#@fwDER3 | Admin |
+| alice@fintech.com | @efWe3KT42f | Analyst |
+| victor@fintech.com | 5FqFE232nVg | Viewer |
 
 **5. Run the server**
 ```bash
@@ -250,6 +250,18 @@ docker compose down
 **Swagger UI:** https://task.fynxz.com/docs
 
 You can test everything directly from the Swagger UI — register an account, grab the token from the response, click **Authorize**, and all endpoints unlock.
+
+### Test Accounts
+
+The following accounts are pre-seeded on the deployed instance. Use them to test different access levels without registering:
+
+| Email | Password | Role |
+|---|---|---|
+| admin@fintech.com | T42#@fwDER3 | Admin |
+| alice@fintech.com | @efWe3KT42f | Analyst |
+| victor@fintech.com | 5FqFE232nVg | Viewer |
+
+Log in via `POST /api/v1/auth/login`, copy the `access_token`, click **Authorize** in Swagger, and paste it as `Bearer <token>`.
 
 ---
 
