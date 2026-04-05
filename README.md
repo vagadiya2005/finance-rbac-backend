@@ -21,7 +21,6 @@ Users can log income and expense records against their account. Access is role-b
 - Dashboard analytics (summary, category breakdown, trends, recent activity)
 - Audit logs for every significant action
 - Rate limiting on all endpoints
-- Request tracing via `X-Request-ID` header
 - Consistent error responses across the board
 
 ---
@@ -118,12 +117,6 @@ Hitting a limit returns `429 Too Many Requests`.
 
 ---
 
-## Request Tracing
-
-Every request gets a unique `X-Request-ID`. If one isn't sent by the client, the server generates one. The ID is returned in the response headers, which makes it easy to correlate a specific request across logs when debugging.
-
----
-
 ## Error Responses
 
 All errors follow the same shape:
@@ -163,6 +156,8 @@ Financial records are never physically deleted. Deleting a record sets a `delete
 ---
 
 ## Setup
+
+### Option A — Local (Python)
 
 **1. Clone the repo**
 ```bash
@@ -210,10 +205,41 @@ Sample accounts created by the seed:
 uvicorn main:app --reload --port 8000
 ```
 
-Or with Docker:
+---
+
+### Option B — Docker Compose
+
+Runs the app container using your `.env` for configuration. Make sure your `DATABASE_URL` in `.env` points to an accessible database (e.g. Supabase, RDS, or a local Postgres instance).
+
+**1. Configure your `.env`**
+```env
+DEBUG=false
+ENVIRONMENT=production
+DATABASE_URL=postgresql://user:password@host:port/dbname
+JWT_SECRET_KEY=your-secret-key
+JWT_ALGORITHM=HS256
+JWT_ACCESS_TOKEN_EXPIRE_MINUTES=30
+BCRYPT_ROUNDS=12
+PORT=8000
+```
+
+**2. Start the app**
 ```bash
-docker build -t finance-rbac .
-docker run -p 8000:8000 --env-file .env finance-rbac
+docker compose up --build
+```
+
+The app will be available on port `8000`.
+
+**3. Seed the database**
+
+In a separate terminal:
+```bash
+docker compose exec app python -m scripts.seed
+```
+
+**4. Stop**
+```bash
+docker compose down
 ```
 
 ---

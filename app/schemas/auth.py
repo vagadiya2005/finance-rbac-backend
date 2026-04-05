@@ -1,4 +1,5 @@
 from pydantic import BaseModel, EmailStr, Field
+from pydantic import field_validator
 from app.values.default_values import DEFAULT_USER_ROLE
 
 
