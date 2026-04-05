@@ -4,7 +4,6 @@ from app.core.database import Base
 
 
 class RolePermission(Base):
-    
     __tablename__ = "role_permissions"
 
     role_id = Column(

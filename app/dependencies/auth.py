@@ -7,10 +7,15 @@ from app.core.security import decode_access_token
 from app.core.database import get_db
 from app.models.user import User
 from app.repositories.user_repo import UserRepository
-from app.exceptions.exceptions import ForbiddenException, InvalidTokenException, InvalidCredentialsException
+from app.exceptions.exceptions import (
+    ForbiddenException,
+    InvalidTokenException,
+    InvalidCredentialsException,
+)
 
 # HTTP Bearer token extractor
 bearer_scheme = HTTPBearer()
+
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
@@ -34,8 +39,9 @@ def get_current_user(
     if not user:
         logger.warning(f"JWT token for unknown/inactive user: {user_id}")
         raise InvalidCredentialsException
-    
+
     return user
+
 
 def require_permission(permission_name: str) -> Callable:
 
@@ -56,9 +62,11 @@ def require_permission(permission_name: str) -> Callable:
             )
 
             raise ForbiddenException(permission=f"{permissions}")
-        
+
         return current_user
+
     return permission_checker
+
 
 def require_admin() -> Callable:
     return require_permission("manage_users")

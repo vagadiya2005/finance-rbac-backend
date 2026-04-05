@@ -11,10 +11,14 @@ from app.core.transaction import transaction
 from app.utils.id import generate_id
 from app.utils.timezone import utc_now
 from app.values.constants import AuditAction, AuditEntity
-from app.exceptions.exceptions import NotFoundException, InvalidInputException, AlreadyExistsException
+from app.exceptions.exceptions import (
+    NotFoundException,
+    InvalidInputException,
+    AlreadyExistsException,
+)
+
 
 class UserService:
-
     def __init__(self, db):
         self.db = db
         self._user_repo = None
@@ -84,7 +88,9 @@ class UserService:
         email: Optional[str] = None,
         role: Optional[str] = None,
     ) -> UserListResponse:
-        users = self.user_repo.list_users(limit=limit, offset=offset, email=email, role=role)
+        users = self.user_repo.list_users(
+            limit=limit, offset=offset, email=email, role=role
+        )
         total = self.user_repo.conut_users(email=email, role=role)
         return UserListResponse(
             total=total,
@@ -94,7 +100,11 @@ class UserService:
         )
 
     def update_user(
-        self, user_id: str, data: UserUpdate, admin_id: str, ip: Optional[str],
+        self,
+        user_id: str,
+        data: UserUpdate,
+        admin_id: str,
+        ip: Optional[str],
     ) -> User:
         user = self.user_repo.get_user_by_id(user_id=user_id)
         if not user:
@@ -103,7 +113,7 @@ class UserService:
         if data.role_name:
             role = self.role_repo.get_role_by_name(name=data.role_name)
             if not role:
-                raise InvalidInputException(details=f"Role is not valid.")
+                raise InvalidInputException(details="Role is not valid.")
 
         with transaction(db=self.db):
             user = self.user_repo.update_user(payload=data, user=user, role_id=role.id)
@@ -120,15 +130,14 @@ class UserService:
 
             self.audit_repo.create_audit_log(audit_log=audit_log)
 
-
         logger.info(f"Admin {admin_id} updated user {user_id}")
         return user
 
     def soft_delete_user(self, user_id: str, admin_id: str, ip: Optional[str]) -> dict:
-        user =  self.user_repo.get_user_by_id(user_id=user_id)
+        user = self.user_repo.get_user_by_id(user_id=user_id)
         if not user:
             raise NotFoundException(resource="User", identifier=f"{user_id}")
-        
+
         data = UserUpdate(
             is_active=False,
         )
@@ -147,6 +156,6 @@ class UserService:
             )
 
             self.audit_repo.create_audit_log(audit_log=audit_log)
-        
+
         logger.info(f"Admin {admin_id} deactivated user {user_id}")
         return {"message": "User deactivated successfully"}

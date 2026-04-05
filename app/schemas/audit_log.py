@@ -6,7 +6,7 @@ from datetime import datetime
 from app.values.constants import AuditAction, AuditEntity
 
 
-# Write-side schema (used internally when creating a log entry) 
+# Write-side schema (used internally when creating a log entry)
 class AuditLogCreate(BaseModel):
     user_id: Optional[str]
     action: str
@@ -16,7 +16,7 @@ class AuditLogCreate(BaseModel):
     ip_address: Optional[str]
 
 
-# Read-side schemas (used by GET /audit-logs) 
+# Read-side schemas (used by GET /audit-logs)
 class AuditLogResponse(BaseModel):
     id: str
     user_id: Optional[str]

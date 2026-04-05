@@ -2,11 +2,13 @@ import sys
 import os
 from sqlalchemy.orm import Session
 from app.core.database import SessionLocal
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.core.security import hash_password
 from app.models import Role, Permission, RolePermission, User
 from app.utils.id import generate_id
 from app.values.seed import PERMISSIONS, ROLE_PERMISSIONS
+
 
 def seed():
     db: Session = SessionLocal()
@@ -23,11 +25,7 @@ def seed():
         print("Seeding permissions...")
         perms: dict[str, Permission] = {}
         for perm_name, perm_desc in PERMISSIONS:
-            perm = Permission(
-                id=generate_id(),
-                name=perm_name,
-                description=perm_desc
-            )
+            perm = Permission(id=generate_id(), name=perm_name, description=perm_desc)
             db.add(perm)
             perms[perm_name] = perm
         db.flush()
@@ -87,6 +85,6 @@ def seed():
     finally:
         db.close()
 
-    
+
 if __name__ == "__main__":
     seed()

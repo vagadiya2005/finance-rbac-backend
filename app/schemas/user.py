@@ -1,8 +1,6 @@
-from enum import Enum
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field
 from typing import Optional, List
 from datetime import datetime
-from app.values.constants import Role as UserRole  # re-exported for route/schema use
 from app.values.default_values import DEFAULT_USER_ROLE
 
 
@@ -65,7 +63,10 @@ class UserResponse(BaseModel):
                 "name": "Bob Smith",
                 "email": "bob@example.com",
                 "is_active": True,
-                "role": {"id": "550e8400-e29b-41d4-a716-446655440001", "name": "Analyst"},
+                "role": {
+                    "id": "550e8400-e29b-41d4-a716-446655440001",
+                    "name": "Analyst",
+                },
                 "created_at": "2024-01-01T00:00:00Z",
                 "updated_at": "2024-01-01T00:00:00Z",
             }

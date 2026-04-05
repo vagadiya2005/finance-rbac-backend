@@ -11,6 +11,7 @@ from app.exceptions.error_codes import ErrorCode
 from app.exceptions.exceptions import AppException
 
 import logging
+
 logger = logging.getLogger(__name__)
 
 
@@ -43,21 +44,24 @@ async def validation_exception_handler(
     request: Request, exc: RequestValidationError
 ) -> JSONResponse:
     errors = [
-        f"{' -> '.join(str(l) for l in e['loc'])}: {e['msg']}"
-        for e in exc.errors()
+        f"{' -> '.join(str(l) for l in e['loc'])}: {e['msg']}" for e in exc.errors()
     ]
     return _error_response(
-        request, 422,
+        request,
+        422,
         "Validation failed",
         ErrorCode.VALIDATION_ERROR,
         "; ".join(errors),
     )
 
 
-async def integrity_error_handler(request: Request, exc: IntegrityError) -> JSONResponse:
+async def integrity_error_handler(
+    request: Request, exc: IntegrityError
+) -> JSONResponse:
     logger.error(f"DB IntegrityError: {exc.orig}")
     return _error_response(
-        request, 409,
+        request,
+        409,
         "Data conflict",
         ErrorCode.ALREADY_EXISTS,
         "A record with this data already exists",
@@ -69,7 +73,8 @@ async def db_operational_error_handler(
 ) -> JSONResponse:
     logger.critical(f"DB OperationalError: {exc}")
     return _error_response(
-        request, 503,
+        request,
+        503,
         "Database unavailable",
         ErrorCode.DATABASE_ERROR,
         "Please try again shortly",
@@ -83,7 +88,8 @@ async def jwt_error_handler(request: Request, exc: JWTError) -> JSONResponse:
 async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     logger.error(f"Unhandled: {type(exc).__name__}: {exc}", exc_info=True)
     return _error_response(
-        request, 500,
+        request,
+        500,
         "An unexpected error occurred",
         ErrorCode.INTERNAL_ERROR,
         None,
@@ -92,11 +98,13 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 
 async def rate_limit_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
     return _error_response(
-        request, 429,
+        request,
+        429,
         "Too many requests",
         "RATE_LIMIT_EXCEEDED",
-        f"Rate limit exceeded. Please slow down and try again later.",
+        "Rate limit exceeded. Please slow down and try again later.",
     )
+
 
 def register_exception_handlers(app: FastAPI) -> None:
     """Call this once in main.py — single place to manage all handlers."""

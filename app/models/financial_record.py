@@ -21,7 +21,6 @@ class RecordType(str, enum.Enum):
 
 
 class FinancialRecord(Base):
-
     __tablename__ = "financial_records"
 
     id = Column(Text, primary_key=True, default=generate_id(), index=True)

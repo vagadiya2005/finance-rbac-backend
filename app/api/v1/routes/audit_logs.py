@@ -56,7 +56,9 @@ def list_audit_logs(
         description="Partial IP address to search for (e.g. '192.168' matches all IPs in that subnet)",
     ),
     limit: int = Query(default=10, ge=1, le=100, description="Number of logs per page"),
-    offset: int = Query(default=0, ge=0, description="Number of logs to skip for pagination"),
+    offset: int = Query(
+        default=0, ge=0, description="Number of logs to skip for pagination"
+    ),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):

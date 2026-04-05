@@ -17,7 +17,8 @@ from app.exceptions.exceptions import (
     NotFoundException,
     InvalidCredentialsException,
     AccountInactiveException,
-    )
+)
+
 
 class AuthService:
     def __init__(self, db):
@@ -25,7 +26,7 @@ class AuthService:
         self._user_repo = None
         self._role_repo = None
         self._audit_repo = None
- 
+
     @property
     def user_repo(self):
         if self._user_repo is None:
@@ -58,9 +59,7 @@ class AuthService:
         if not role:
             role = self.role_repo.get_role_by_name(name=Role.Viewer.value)
         if not role:
-            raise NotFoundException(
-                resource="Default role"
-            )
+            raise NotFoundException(resource="Default role")
 
         # Hash password — bcrypt with configurable rounds
         user = User(
@@ -70,20 +69,20 @@ class AuthService:
             password_hash=hash_password(data.password),
             role_id=role.id,
             is_active=True,
-            created_at = utc_now(),
-            updated_at = utc_now(),
+            created_at=utc_now(),
+            updated_at=utc_now(),
         )
 
         audit_log = AuditLog(
-                id=generate_id(),
-                user_id=user.id,
-                action=AuditAction.Register.value,
-                entity=AuditEntity.User.value,
-                entity_id=user.id,
-                details=f"User registered with role: {role.name}",
-                timestamp=user.created_at,
-                ip_address=ip,
-            )
+            id=generate_id(),
+            user_id=user.id,
+            action=AuditAction.Register.value,
+            entity=AuditEntity.User.value,
+            entity_id=user.id,
+            details=f"User registered with role: {role.name}",
+            timestamp=user.created_at,
+            ip_address=ip,
+        )
 
         with transaction(db=self.db):
             user = self.user_repo.create_user(user=user)
@@ -101,8 +100,8 @@ class AuthService:
         }
 
     def login(self, data: LoginRequest, ip: Optional[str]) -> dict:
-        user =  self.user_repo.get_user_by_email(email=data.email.lower())
-        if not user: 
+        user = self.user_repo.get_user_by_email(email=data.email.lower())
+        if not user:
             raise NotFoundException(resource="User")
 
         if not user.is_active:
@@ -113,7 +112,7 @@ class AuthService:
             raise InvalidCredentialsException()
 
         token = create_access_token(str(user.id))
-        
+
         audit_log = AuditLog(
             id=generate_id(),
             user_id=user.id,

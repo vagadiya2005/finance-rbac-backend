@@ -3,8 +3,9 @@ from sqlalchemy import func, distinct
 from sqlalchemy.orm import Session
 from app.models.audit_log import AuditLog
 from app.repositories.base import BaseRepository
-class AuditLogRepository(BaseRepository[AuditLog]):
 
+
+class AuditLogRepository(BaseRepository[AuditLog]):
     def __init__(self, db: Session):
         super().__init__(model=AuditLog, db=db)
 

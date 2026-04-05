@@ -3,8 +3,8 @@ from sqlalchemy.orm import relationship
 from app.core.database import Base
 from app.utils.id import generate_id
 
-class Role(Base):
 
+class Role(Base):
     __tablename__ = "roles"
 
     id = Column(Text, primary_key=True, default=generate_id())

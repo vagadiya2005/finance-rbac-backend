@@ -48,7 +48,10 @@ class LoginRequest(BaseModel):
 
 
 class LoginResponse(BaseModel):
-    access_token: str = Field(..., description="JWT token — include as `Bearer <token>` on all protected requests")
+    access_token: str = Field(
+        ...,
+        description="JWT token — include as `Bearer <token>` on all protected requests",
+    )
     token_type: str = Field(default="bearer")
     expires_in: int = Field(..., description="Token lifetime in seconds")
 

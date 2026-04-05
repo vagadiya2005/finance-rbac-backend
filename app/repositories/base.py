@@ -1,10 +1,9 @@
-from typing import List, Type, Generic, TypeVar, Optional
+from typing import Type, Generic, TypeVar
 from sqlalchemy.orm import Session
-from fastapi import HTTPException
-from typing import Iterable, Dict, Any
-from app.utils.timezone import utc_now
 
 ModelType = TypeVar("ModelType")
+
+
 class BaseRepository(Generic[ModelType]):
     def __init__(self, model: Type[ModelType], db: Session):
         self.model = model

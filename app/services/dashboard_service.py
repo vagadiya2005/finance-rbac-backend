@@ -1,11 +1,7 @@
-from loguru import logger
 from decimal import Decimal
 from app.models.user import User
 from app.repositories.finance_record_repo import FinancialRecordRepository
 from app.repositories.audit_log_repo import AuditLogRepository
-from decimal import Decimal
-from app.models.user import User
-from app.repositories.finance_record_repo import FinancialRecordRepository
 from app.schemas.dashboard import (
     SummaryResponse,
     CategoryWiseResponse,
@@ -16,17 +12,17 @@ from app.schemas.dashboard import (
     RecentActivity,
 )
 
+
 class DashBoardService:
     def __init__(self, db):
         self.db = db
         self.repo = FinancialRecordRepository(db)
         self._audit_repo = None
-    
+
     @property
     def audit_repo(self):
         if self._audit_repo is None:
             self._audit_repo = AuditLogRepository(db=self.db)
-
 
     def get_summary(self, user: User, is_admin: bool = False) -> SummaryResponse:
         row = self.repo.get_finance_record_summary(user_id=user.id, is_admin=is_admin)
@@ -42,7 +38,7 @@ class DashBoardService:
     def get_category_wise(
         self, user: User, is_admin: bool = False
     ) -> CategoryWiseResponse:
-        rows =  self.repo.get_category_wise_record(user_id=user.id, is_admin=is_admin)
+        rows = self.repo.get_category_wise_record(user_id=user.id, is_admin=is_admin)
         items = [
             CategoryBreakdown(
                 category=row.category,
@@ -71,7 +67,9 @@ class DashBoardService:
     def get_recent_activity(
         self, user: User, limit: int = 10, is_admin: bool = False
     ) -> RecentActivityResponse:
-        records = self.repo.get_recent_financial_records(user_id=user.id, limit=limit, is_admin=is_admin)
+        records = self.repo.get_recent_financial_records(
+            user_id=user.id, limit=limit, is_admin=is_admin
+        )
         items = [
             RecentActivity(
                 id=str(r.id),
@@ -85,5 +83,3 @@ class DashBoardService:
             for r in records
         ]
         return RecentActivityResponse(items=items)
-
-

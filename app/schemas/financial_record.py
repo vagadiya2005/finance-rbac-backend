@@ -5,9 +5,11 @@ from datetime import date as dt_date
 from decimal import Decimal
 import enum
 
+
 class RecordTypeEnum(str, enum.Enum):
     income = "income"
     expense = "expense"
+
 
 class RecordCreate(BaseModel):
     amount: Decimal = Field(..., gt=0, max_digits=19, decimal_places=4)

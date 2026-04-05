@@ -1,5 +1,6 @@
 from app.exceptions.error_codes import ErrorCode
 
+
 class AppException(Exception):
     def __init__(
         self,
@@ -14,14 +15,19 @@ class AppException(Exception):
         self.status_code = status_code
         super().__init__(error)
 
+
 class UnauthorizedException(AppException):
-    def __init__(self, error: str = "Authentication required", details: str | None = None):
+    def __init__(
+        self, error: str = "Authentication required", details: str | None = None
+    ):
         super().__init__(error, ErrorCode.UNAUTHORIZED, details, 401)
 
 
 class InvalidTokenException(AppException):
     def __init__(self, details: str | None = None):
-        super().__init__("Invalid or expired token", ErrorCode.INVALID_TOKEN, details, 401)
+        super().__init__(
+            "Invalid or expired token", ErrorCode.INVALID_TOKEN, details, 401
+        )
 
 
 class ForbiddenException(AppException):
@@ -39,7 +45,10 @@ class NotFoundException(AppException):
 class AlreadyExistsException(AppException):
     def __init__(self, resource: str = "Resource", field: str | None = None):
         detail = f"{field} is already taken" if field else None
-        super().__init__(f"{resource} already exists", ErrorCode.ALREADY_EXISTS, detail, 409)
+        super().__init__(
+            f"{resource} already exists", ErrorCode.ALREADY_EXISTS, detail, 409
+        )
+
 
 class InvalidCredentialsException(AppException):
     def __init__(self):
@@ -49,6 +58,7 @@ class InvalidCredentialsException(AppException):
             details=None,  # Never hint which field was wrong — security best practice
             status_code=401,
         )
+
 
 class InvalidInputException(AppException):
     def __init__(self, details: str):
@@ -64,6 +74,9 @@ class InsufficientFundsException(AppException):
             400,
         )
 
+
 class AccountInactiveException(AppException):
     def __init__(self):
-        super().__init__("Account is deactivated", ErrorCode.ACCOUNT_INACTIVE, None, 403)
+        super().__init__(
+            "Account is deactivated", ErrorCode.ACCOUNT_INACTIVE, None, 403
+        )

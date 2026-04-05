@@ -7,10 +7,17 @@ from app.core.database import get_db
 from app.core.limiter import limiter
 from app.dependencies.auth import get_current_user, require_permission
 from app.models.user import User
-from app.schemas.user import UserCreate, UserUpdate, UserResponse, UserListResponse, UserRole
+from app.schemas.user import (
+    UserCreate,
+    UserUpdate,
+    UserResponse,
+    UserListResponse,
+    UserRole,
+)
 from app.services.user_service import UserService
 
 router = APIRouter()
+
 
 @router.post(
     "/create",
@@ -60,9 +67,13 @@ Use `limit` and `offset` to page through results. Default page size is 10.
 @limiter.limit("20/minute")
 def list_users(
     request: Request,
-    email: Optional[str] = Query(default=None, description="Partial email search (case-insensitive)"),
+    email: Optional[str] = Query(
+        default=None, description="Partial email search (case-insensitive)"
+    ),
     role: Optional[UserRole] = Query(default=None, description="Filter by role"),
-    limit: int = Query(default=10, ge=1, le=100, description="Number of results per page"),
+    limit: int = Query(
+        default=10, ge=1, le=100, description="Number of results per page"
+    ),
     offset: int = Query(default=0, ge=0, description="Number of results to skip"),
     db: Session = Depends(get_db),
 ):
@@ -99,7 +110,9 @@ def update_user(
     current_user: User = Depends(get_current_user),
 ):
     service = UserService(db)
-    user = service.update_user(user_id, data, admin_id=current_user.id, ip=request.client.host)
+    user = service.update_user(
+        user_id, data, admin_id=current_user.id, ip=request.client.host
+    )
     return UserResponse.model_validate(user)
 
 
@@ -123,4 +136,6 @@ def delete_user(
     current_user: User = Depends(get_current_user),
 ):
     service = UserService(db)
-    return service.soft_delete_user(user_id, admin_id=current_user.id, ip=request.client.host)
+    return service.soft_delete_user(
+        user_id, admin_id=current_user.id, ip=request.client.host
+    )

@@ -48,7 +48,9 @@ def create_record(
     current_user: User = Depends(get_current_user),
 ):
     service = FinancialRecordService(db)
-    record = service.create_record(data=data, current_user=current_user, ip=request.client.host)
+    record = service.create_record(
+        data=data, current_user=current_user, ip=request.client.host
+    )
     return RecordResponse.model_validate(record)
 
 
@@ -77,10 +79,14 @@ Results are paginated. Use `limit` and `offset` to navigate large datasets.
 @limiter.limit("20/minute")
 def list_records(
     request: Request,
-    date_from: Optional[date] = Query(None, description="Start of date range (YYYY-MM-DD)"),
+    date_from: Optional[date] = Query(
+        None, description="Start of date range (YYYY-MM-DD)"
+    ),
     date_to: Optional[date] = Query(None, description="End of date range (YYYY-MM-DD)"),
     category: Optional[str] = Query(None, description="Filter by category name"),
-    type: Optional[RecordTypeEnum] = Query(None, description="Filter by type: income or expense"),
+    type: Optional[RecordTypeEnum] = Query(
+        None, description="Filter by type: income or expense"
+    ),
     limit: int = Query(default=20, ge=1, le=100, description="Results per page"),
     offset: int = Query(default=0, ge=0, description="Results to skip"),
     db: Session = Depends(get_db),
@@ -95,7 +101,9 @@ def list_records(
         offset=offset,
     )
     service = FinancialRecordService(db)
-    return service.get_records(filters=filters, current_user=current_user, is_admin=_is_admin(current_user))
+    return service.get_records(
+        filters=filters, current_user=current_user, is_admin=_is_admin(current_user)
+    )
 
 
 @router.get(
@@ -181,5 +189,8 @@ def delete_record(
 ):
     service = FinancialRecordService(db)
     return service.delete_record(
-        record_id=record_id, current_user=current_user, is_admin=_is_admin(current_user), ip=request.client.host,
+        record_id=record_id,
+        current_user=current_user,
+        is_admin=_is_admin(current_user),
+        ip=request.client.host,
     )

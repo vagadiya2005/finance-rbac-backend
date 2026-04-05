@@ -27,7 +27,7 @@ The returned `access_token` should be passed as a `Bearer` token in the `Authori
 @limiter.limit("5/minute")
 def register(request: Request, data: RegisterRequest, db: Session = Depends(get_db)):
     service = AuthService(db)
-    return service.register_user(data=data,ip=request.client.host)
+    return service.register_user(data=data, ip=request.client.host)
 
 
 @router.post(
@@ -47,4 +47,4 @@ If the account is inactive or the credentials are wrong, you'll get a `401` resp
 @limiter.limit("5/minute")
 def login(request: Request, data: LoginRequest, db: Session = Depends(get_db)):
     service = AuthService(db)
-    return service.login(data=data,ip=request.client.host)
+    return service.login(data=data, ip=request.client.host)

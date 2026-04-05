@@ -113,7 +113,12 @@ Admins see the most recent records across all users. Everyone else sees only the
 @limiter.limit("20/minute")
 def get_recent_activity(
     request: Request,
-    limit: int = Query(default=10, ge=1, le=50, description="How many recent records to return (max 50)"),
+    limit: int = Query(
+        default=10,
+        ge=1,
+        le=50,
+        description="How many recent records to return (max 50)",
+    ),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):

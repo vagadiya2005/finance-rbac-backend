@@ -6,8 +6,8 @@ from app.schemas.audit_log import AuditLogListResponse, AuditLogResponse
 from app.exceptions.exceptions import ForbiddenException
 from app.values.constants import Role
 
-class AuditLogService:
 
+class AuditLogService:
     def __init__(self, db):
         self.db = db
         self._repo: Optional[AuditLogRepository] = None
@@ -48,7 +48,7 @@ class AuditLogService:
                     current_user.id,
                     user_id,
                 )
-            user_id = current_user.id  
+            user_id = current_user.id
 
         logs = self.repo.list_logs(
             limit=limit,

@@ -5,7 +5,6 @@ from app.utils.id import generate_id
 
 
 class Permission(Base):
-
     __tablename__ = "permissions"
 
     id = Column(Text, primary_key=True, default=generate_id())

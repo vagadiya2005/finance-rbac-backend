@@ -1,12 +1,12 @@
 from typing import Optional, List
-from datetime import date, datetime, timezone
+from datetime import date
 from decimal import Decimal
-from sqlalchemy import select, func, extract, case
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import func, extract, case
 from app.models.financial_record import FinancialRecord, RecordType
 from app.repositories.base import BaseRepository
 from app.schemas.financial_record import RecordUpdate
 from app.utils.timezone import utc_now
+
 
 class FinancialRecordRepository(BaseRepository[FinancialRecord]):
     def __init__(self, db):
@@ -15,19 +15,18 @@ class FinancialRecordRepository(BaseRepository[FinancialRecord]):
     def create_finance_record(self, record: FinancialRecord):
         self.db.add(record)
         return record
-    
+
     def get_finance_record_by_id(self, record_id: str, user_id: Optional[str]):
         query = self.db.query(FinancialRecord).filter(
-            FinancialRecord.id == record_id,
-            FinancialRecord.deleted_at.is_(None)
+            FinancialRecord.id == record_id, FinancialRecord.deleted_at.is_(None)
         )
 
         if user_id:
             query = query.filter(FinancialRecord.user_id == user_id)
 
         return query.one_or_none()
-    
-    def update_finance_record(self,payload: RecordUpdate, record: FinancialRecord):
+
+    def update_finance_record(self, payload: RecordUpdate, record: FinancialRecord):
         if payload.amount:
             record.amount = payload.amount
         if payload.category:
@@ -81,44 +80,45 @@ class FinancialRecordRepository(BaseRepository[FinancialRecord]):
         )
 
         return items, total
-    
+
     def soft_delete_finance_record(self, record: FinancialRecord) -> FinancialRecord:
         record.deleted_at = utc_now()
         return record
- 
 
     def get_finance_record_summary(self, user_id: str, is_admin: bool = False):
         query = self.db.query(
             func.coalesce(
                 func.sum(
                     case(
-                        (FinancialRecord.type == RecordType.income, FinancialRecord.amount),
+                        (
+                            FinancialRecord.type == RecordType.income,
+                            FinancialRecord.amount,
+                        ),
                         else_=0,
                     )
                 ),
                 Decimal("0"),
             ).label("total_income"),
-
             func.coalesce(
                 func.sum(
                     case(
-                        (FinancialRecord.type == RecordType.expense, FinancialRecord.amount),
+                        (
+                            FinancialRecord.type == RecordType.expense,
+                            FinancialRecord.amount,
+                        ),
                         else_=0,
                     )
                 ),
                 Decimal("0"),
             ).label("total_expense"),
-
             func.count(FinancialRecord.id).label("record_count"),
-        ).filter(
-            FinancialRecord.deleted_at.is_(None)
-        )
+        ).filter(FinancialRecord.deleted_at.is_(None))
 
         if not is_admin:
             query = query.filter(FinancialRecord.user_id == user_id)
 
         return query.one()
-    
+
     def get_category_wise_record(self, user_id: str, is_admin: bool = False):
         total_amount = func.sum(FinancialRecord.amount)
 
@@ -127,9 +127,7 @@ class FinancialRecordRepository(BaseRepository[FinancialRecord]):
             FinancialRecord.type,
             total_amount.label("total"),
             func.count(FinancialRecord.id).label("count"),
-        ).filter(
-            FinancialRecord.deleted_at.is_(None)
-        )
+        ).filter(FinancialRecord.deleted_at.is_(None))
 
         if not is_admin:
             query = query.filter(FinancialRecord.user_id == user_id)
@@ -137,12 +135,9 @@ class FinancialRecordRepository(BaseRepository[FinancialRecord]):
         query = query.group_by(
             FinancialRecord.category,
             FinancialRecord.type,
-        ).order_by(
-            total_amount.desc()
-        )
+        ).order_by(total_amount.desc())
 
         return query.all()
-    
 
     def get_monthly_trends(self, user_id: str, is_admin: bool = False):
         """Monthly GROUP BY using SQL EXTRACT for year and month."""
@@ -160,7 +155,10 @@ class FinancialRecordRepository(BaseRepository[FinancialRecord]):
         expense_sum = func.coalesce(
             func.sum(
                 case(
-                    (FinancialRecord.type == RecordType.expense, FinancialRecord.amount),
+                    (
+                        FinancialRecord.type == RecordType.expense,
+                        FinancialRecord.amount,
+                    ),
                     else_=0,
                 )
             ),
@@ -175,9 +173,7 @@ class FinancialRecordRepository(BaseRepository[FinancialRecord]):
             month.label("month"),
             income_sum,
             expense_sum,
-        ).filter(
-            FinancialRecord.deleted_at.is_(None)
-        )
+        ).filter(FinancialRecord.deleted_at.is_(None))
 
         if not is_admin:
             query = query.filter(FinancialRecord.user_id == user_id)
@@ -185,7 +181,6 @@ class FinancialRecordRepository(BaseRepository[FinancialRecord]):
         query = query.group_by(year, month).order_by(year.asc(), month.asc())
 
         return query.all()
-    
 
     def get_recent_financial_records(
         self, user_id: str, limit: int = 10, is_admin: bool = False
@@ -198,8 +193,6 @@ class FinancialRecordRepository(BaseRepository[FinancialRecord]):
         if not is_admin:
             query = query.filter(FinancialRecord.user_id == user_id)
 
-        query = query.order_by(
-            FinancialRecord.created_at.desc()
-        ).limit(limit)
+        query = query.order_by(FinancialRecord.created_at.desc()).limit(limit)
 
         return query.all()
