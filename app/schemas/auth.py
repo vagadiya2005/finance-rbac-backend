@@ -11,14 +11,14 @@ class RegisterRequest(BaseModel):
         description="Role to assign: Viewer, Analyst, or Admin",
     )
 
-    # @field_validator("password")
-    # @classmethod
-    # def password_strength(cls, v: str) -> str:
-    #     if not re.search(r"[A-Z]", v):
-    #         raise ValueError("Password must contain at least one uppercase letter")
-    #     if not re.search(r"[0-9]", v):
-    #         raise ValueError("Password must contain at least one digit")
-    #     return v
+    @field_validator("password")
+    @classmethod
+    def password_strength(cls, v: str) -> str:
+        if not re.search(r"[A-Z]", v):
+            raise ValueError("Password must contain at least one uppercase letter")
+        if not re.search(r"[0-9]", v):
+            raise ValueError("Password must contain at least one digit")
+        return v
 
     model_config = {
         "json_schema_extra": {
