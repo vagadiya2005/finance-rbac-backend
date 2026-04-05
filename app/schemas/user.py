@@ -1,6 +1,7 @@
 from pydantic import BaseModel, EmailStr, Field
 from typing import Optional, List
 from datetime import datetime
+import enum
 from app.values.default_values import DEFAULT_USER_ROLE
 
 
@@ -79,3 +80,10 @@ class UserListResponse(BaseModel):
     limit: int
     offset: int
     items: List[UserResponse]
+
+
+class UserRole(str, enum.Enum):
+    viewer = "Viewer"
+    anlayst = "Analyst"
+    admin = "Admin"
+
