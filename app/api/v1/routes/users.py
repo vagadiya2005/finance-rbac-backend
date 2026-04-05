@@ -12,7 +12,6 @@ from app.services.user_service import UserService
 
 router = APIRouter()
 
-
 @router.post(
     "/create",
     response_model=UserResponse,

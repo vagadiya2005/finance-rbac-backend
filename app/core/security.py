@@ -33,10 +33,6 @@ def create_access_token(user_id: str) -> str:
 
 
 def decode_access_token(token: str) -> Optional[str]:
-    """
-    Decode a JWT and return the user_id.
-    Returns None if the token is invalid or expired.
-    """
     try:
         payload = jwt.decode(
             token,
